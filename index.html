@@ -1,0 +1,2826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VectorPage AI - Hybrid RAG &amp; Threshold-Gated LLM Platform</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+    <style>
+        :root {
+            --bg: #f8f9fd;
+            --panel: #ffffff;
+            --panel-alt: #eff1f4;
+            --surface-soft: #fbfcff;
+            --border: #dadce0;
+            --text: #1a1c1e;
+            --muted: #5f6368;
+            --accent: #1a73e8;
+            --accent-hover: #1557b0;
+            --accent-soft: #e8f0fe;
+            --rag-bg: #e6f4ea;
+            --rag-border: #a8dab5;
+            --rag-text: #137333;
+            --local-bg: #e8f0fe;
+            --local-border: #aecbfa;
+            --local-text: #1967d2;
+            --fallback-bg: #fef7e0;
+            --fallback-border: #fde293;
+            --fallback-text: #b06000;
+            --danger-bg: #ffdad6;
+            --danger-border: #ffb4ab;
+            --danger-text: #ba1a1a;
+            --shadow: 0 1px 3px rgba(60, 64, 67, 0.08), 0 1px 2px rgba(60, 64, 67, 0.04);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: "Google Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: var(--panel);
+            border-bottom: 1px solid var(--border);
+            padding: 0.95rem 1.25rem;
+        }
+
+        .header-inner {
+            max-width: 1240px;
+            width: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .header-logo {
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+            display: block;
+        }
+
+        .site-nav {
+            background: var(--panel);
+            border-bottom: 1px solid var(--border);
+            padding: 0 1.25rem;
+        }
+
+        .nav-inner {
+            max-width: 1240px;
+            width: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.45rem 0;
+        }
+
+        .nav-link {
+            appearance: none;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 999px;
+            padding: 0.38rem 0.9rem;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--muted);
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s, border-color 0.15s;
+        }
+
+        .nav-link:hover {
+            color: var(--text);
+            background: var(--panel-alt);
+        }
+
+        .nav-link.active {
+            color: var(--accent);
+            background: var(--accent-soft);
+            border-color: var(--local-border);
+        }
+
+        .tab-panel {
+            display: none;
+            flex: 1;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        .clouds-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.15rem;
+        }
+
+        .site-footer.highlight-pulse {
+            box-shadow: inset 0 3px 0 var(--accent);
+        }
+
+        .title-group h1 {
+            margin: 0;
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+            color: var(--text);
+        }
+
+        .title-group p {
+            margin: 0.15rem 0 0;
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        .config-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .pill {
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 0.25rem 0.75rem;
+            font-size: 0.78rem;
+            color: var(--muted);
+        }
+
+        .pill strong {
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .pill.warn {
+            background: var(--fallback-bg);
+            border-color: var(--fallback-border);
+            color: var(--fallback-text);
+        }
+
+        .pill.warn strong {
+            color: var(--fallback-text);
+        }
+
+        .pill.ok {
+            background: var(--rag-bg);
+            border-color: var(--rag-border);
+            color: var(--rag-text);
+        }
+
+        .pill.ok strong {
+            color: var(--rag-text);
+        }
+
+        .threshold-input {
+            width: 58px;
+            background: var(--panel);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 0.1rem 0.35rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+            margin-left: 0.25rem;
+        }
+
+        main {
+            flex: 1;
+            max-width: 1280px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 1.25rem;
+            display: grid;
+            grid-template-columns: 370px 1fr;
+            gap: 1.25rem;
+            align-items: start;
+        }
+
+        @media (max-width: 900px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .left-col {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.15rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+        }
+
+        .card h2 {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .dropzone {
+            border: 2px dashed #6ea8fe;
+            border-radius: 12px;
+            padding: 1.2rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s, box-shadow 0.2s, transform 0.15s;
+            background: linear-gradient(180deg, #f8fbff 0%, #eef5ff 100%);
+            box-shadow: 0 2px 10px rgba(26, 115, 232, 0.08);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .dropzone:hover, .dropzone.dragover {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            box-shadow: 0 4px 14px rgba(26, 115, 232, 0.16);
+        }
+
+        .dropzone-cue-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            margin-bottom: 0.1rem;
+        }
+
+        .dropzone-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #ffffff;
+            background: var(--accent);
+            border-radius: 999px;
+            padding: 0.18rem 0.6rem;
+        }
+
+        .dropzone-arrow {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 999px;
+            background: #dbeafe;
+            color: var(--accent);
+            border: 1px solid #93c5fd;
+            animation: dropzoneNudge 1.8s ease-in-out infinite;
+        }
+
+        .dropzone:hover .dropzone-arrow,
+        .dropzone.dragover .dropzone-arrow {
+            background: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+        }
+
+        @keyframes dropzoneNudge {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(4px); }
+        }
+
+        .dropzone p {
+            margin: 0.1rem 0 0;
+            font-size: 0.81rem;
+            color: var(--muted);
+        }
+
+        .dropzone.uploading,
+        .dropzone.disabled-module {
+            opacity: 0.58;
+            cursor: not-allowed;
+            border-color: var(--border);
+            background: var(--surface-soft);
+            box-shadow: none;
+        }
+
+        .dropzone.uploading .dropzone-arrow,
+        .dropzone.disabled-module .dropzone-arrow {
+            animation: none;
+        }
+
+        .playground-header {
+            max-width: 1280px;
+            width: 100%;
+            margin: 1.25rem auto 0;
+            padding: 0 1.25rem;
+        }
+
+        .playground-banner {
+            background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 65%, #f0fdfa 100%);
+            border: 1px solid #bfdbfe;
+            border-left: 4px solid var(--accent);
+            border-radius: 12px;
+            padding: 0.78rem 1.1rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.65rem;
+        }
+
+        .playground-banner-left {
+            display: flex;
+            flex-direction: column;
+            gap: 0.18rem;
+        }
+
+        .playground-eyebrow {
+            display: inline-flex;
+            align-self: flex-start;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.69rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--accent);
+        }
+
+        .playground-title {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .playground-sub {
+            margin: 0;
+            font-size: 0.81rem;
+            color: var(--muted);
+        }
+
+        .playground-hint {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--accent);
+            background: var(--panel);
+            border: 1px solid #bfdbfe;
+            border-radius: 999px;
+            padding: 0.28rem 0.75rem;
+            white-space: nowrap;
+        }
+
+        .dropzone.uploading {
+            pointer-events: none;
+        }
+
+        .upload-progress-box {
+            display: none;
+            flex-direction: column;
+            gap: 0.5rem;
+            background: var(--accent-soft);
+            border: 1px solid var(--local-border);
+            border-radius: 10px;
+            padding: 0.7rem 0.85rem;
+        }
+
+        .upload-progress-box.visible {
+            display: flex;
+        }
+
+        .upload-progress-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+            font-size: 0.81rem;
+            font-weight: 600;
+            color: var(--local-text);
+        }
+
+        .upload-progress-left {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            min-width: 0;
+        }
+
+        .upload-progress-text {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .upload-elapsed {
+            font-size: 0.74rem;
+            font-weight: 500;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2.5px solid #aecbfa;
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.75s linear infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .progress-track {
+            position: relative;
+            width: 100%;
+            height: 6px;
+            background: #d2e3fc;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--accent);
+            border-radius: 999px;
+            transition: width 0.18s ease;
+        }
+
+        .progress-track.indeterminate .progress-fill {
+            position: absolute;
+            width: 40%;
+            animation: indeterminateSlide 1.2s ease-in-out infinite;
+        }
+
+        @keyframes indeterminateSlide {
+            0% { left: -40%; }
+            100% { left: 100%; }
+        }
+
+        .btn {
+            border: none;
+            border-radius: 999px;
+            padding: 0.55rem 1.05rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s, opacity 0.15s, border-color 0.15s;
+        }
+
+        .btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent-hover);
+        }
+
+        .btn-external {
+            background: var(--accent);
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .btn-external:hover:not(:disabled) {
+            background: var(--accent-hover);
+        }
+
+        .btn-ghost {
+            background: var(--panel);
+            color: var(--muted);
+            border: 1px solid var(--border);
+            padding: 0.35rem 0.75rem;
+            font-size: 0.78rem;
+        }
+
+        .btn-ghost:hover:not(:disabled) {
+            color: var(--danger-text);
+            border-color: var(--danger-border);
+            background: #fff8f7;
+        }
+
+        .status-banner {
+            font-size: 0.83rem;
+            padding: 0.6rem 0.75rem;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .status-banner.visible { display: block; }
+        .status-banner.success {
+            background: var(--rag-bg);
+            border: 1px solid var(--rag-border);
+            color: var(--rag-text);
+        }
+        .status-banner.error {
+            background: var(--danger-bg);
+            border: 1px solid var(--danger-border);
+            color: var(--danger-text);
+        }
+        .status-banner.info {
+            background: var(--accent-soft);
+            border: 1px solid var(--local-border);
+            color: var(--local-text);
+        }
+
+        .doc-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            max-height: 180px;
+            overflow-y: auto;
+        }
+
+        .doc-item {
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.55rem 0.75rem;
+            font-size: 0.83rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            transition: border-color 0.15s, background 0.15s;
+        }
+
+        .doc-item:hover {
+            border-color: var(--accent);
+        }
+
+        .doc-item.selected {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+        }
+
+        .doc-insights-box {
+            display: none;
+            flex-direction: column;
+            gap: 0.55rem;
+            background: var(--surface-soft);
+            border: 1px solid var(--local-border);
+            border-radius: 12px;
+            padding: 0.8rem 0.9rem;
+        }
+
+        .doc-insights-box.visible {
+            display: flex;
+        }
+
+        .doc-insights-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+        }
+
+        .doc-insights-title {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 215px;
+        }
+
+        .doc-insights-tag {
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 0.12rem 0.48rem;
+            border-radius: 999px;
+            background: var(--local-bg);
+            color: var(--local-text);
+            border: 1px solid var(--local-border);
+        }
+
+        .doc-insights-summary {
+            margin: 0;
+            font-size: 0.8rem;
+            color: var(--text);
+            line-height: 1.48;
+        }
+
+        .doc-insights-label {
+            font-size: 0.71rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+            margin-bottom: 0.28rem;
+        }
+
+        .chips-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+        }
+
+        .insight-chip {
+            border: 1px solid var(--border);
+            background: var(--panel);
+            color: var(--text);
+            border-radius: 999px;
+            padding: 0.24rem 0.62rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+            transition: border-color 0.15s, background 0.15s, color 0.15s;
+        }
+
+        .insight-chip:hover {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .insight-chip.question {
+            border-radius: 8px;
+            font-weight: 500;
+            line-height: 1.35;
+        }
+
+        .doc-name {
+            font-weight: 600;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .doc-chunks {
+            font-size: 0.76rem;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .doc-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            flex-shrink: 0;
+        }
+
+        .btn-icon-del {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            border-radius: 999px;
+            width: 24px;
+            height: 24px;
+            font-size: 0.85rem;
+            line-height: 1;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-icon-del:hover {
+            color: var(--danger-text);
+            border-color: var(--danger-border);
+            background: #fff8f7;
+        }
+
+        .scope-row {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .scope-select {
+            background: var(--surface-soft);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 0.3rem 0.75rem;
+            font-size: 0.8rem;
+            max-width: 280px;
+            outline: none;
+        }
+
+        .scope-select:focus {
+            border-color: var(--accent);
+        }
+
+        .empty-state {
+            font-size: 0.83rem;
+            color: var(--muted);
+            text-align: center;
+            padding: 0.8rem;
+            background: var(--surface-soft);
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .flow-console {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.75rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.75rem;
+            line-height: 1.45;
+            max-height: 270px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .log-line {
+            word-break: break-word;
+            color: #334155;
+        }
+
+        .log-time { color: #64748b; }
+        .log-tag-INFO { color: #1967d2; font-weight: 600; }
+        .log-tag-FOUND { color: #137333; font-weight: 700; }
+        .log-tag-NOT_FOUND { color: #b06000; font-weight: 700; }
+        .log-tag-LLM { color: #7e22ce; font-weight: 700; }
+        .log-tag-DONE { color: #137333; font-weight: 600; }
+        .log-tag-ERROR { color: #ba1a1a; font-weight: 700; }
+
+        .chat-card {
+            min-height: 540px;
+            gap: 0.9rem;
+        }
+
+        .chat-footer {
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            border-top: 1px solid var(--border);
+            padding-top: 0.8rem;
+            flex-shrink: 0;
+        }
+
+        .messages {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            overflow-y: auto;
+            max-height: 62vh;
+            padding-right: 0.25rem;
+        }
+
+        .message {
+            border-radius: 12px;
+            padding: 0.95rem 1rem;
+            border: 1px solid var(--border);
+            background: var(--surface-soft);
+        }
+
+        .message.user {
+            align-self: flex-end;
+            max-width: 82%;
+            background: var(--accent-soft);
+            border-color: var(--local-border);
+            color: #174ea6;
+        }
+
+        .message.assistant {
+            align-self: stretch;
+            background: var(--panel);
+        }
+
+        .msg-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-bottom: 0.55rem;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.2rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        .badge.local {
+            background: var(--local-bg);
+            border: 1px solid var(--local-border);
+            color: var(--local-text);
+        }
+
+        .badge.rag {
+            background: var(--rag-bg);
+            border: 1px solid var(--rag-border);
+            color: var(--rag-text);
+        }
+
+        .badge.fallback {
+            background: var(--fallback-bg);
+            border: 1px solid var(--fallback-border);
+            color: var(--fallback-text);
+        }
+
+        .badge.running {
+            background: var(--accent-soft);
+            border: 1px solid var(--local-border);
+            color: var(--local-text);
+        }
+
+        .score-meta {
+            font-size: 0.77rem;
+            color: var(--muted);
+        }
+
+        .flow-steps-box {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.65rem 0.8rem;
+            margin-bottom: 0.7rem;
+        }
+
+        .flow-steps-title {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+            margin-bottom: 0.45rem;
+            font-weight: 700;
+        }
+
+        .flow-step-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.32rem;
+            font-size: 0.8rem;
+            color: var(--text);
+        }
+
+        .flow-step-item {
+            display: flex;
+            align-items: baseline;
+            gap: 0.5rem;
+        }
+
+        .step-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 19px;
+            height: 19px;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            color: var(--muted);
+        }
+
+        .step-num.FOUND, .step-num.DONE {
+            border-color: var(--rag-border);
+            background: var(--rag-bg);
+            color: var(--rag-text);
+        }
+
+        .step-num.NOT_FOUND {
+            border-color: var(--fallback-border);
+            background: var(--fallback-bg);
+            color: var(--fallback-text);
+        }
+
+        .step-num.LLM {
+            border-color: #d8b4fe;
+            background: #f3e8ff;
+            color: #7e22ce;
+        }
+
+        .step-num.ERROR {
+            border-color: var(--danger-border);
+            background: var(--danger-bg);
+            color: var(--danger-text);
+        }
+
+        .notice-box {
+            font-size: 0.8rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            margin-bottom: 0.65rem;
+        }
+
+        .notice-box.local {
+            background: var(--local-bg);
+            border: 1px solid var(--local-border);
+            color: var(--local-text);
+        }
+
+        .notice-box.fallback {
+            background: var(--fallback-bg);
+            border: 1px solid var(--fallback-border);
+            color: var(--fallback-text);
+        }
+
+        .notice-box.rag {
+            background: var(--rag-bg);
+            border: 1px solid var(--rag-border);
+            color: var(--rag-text);
+        }
+
+        .answer-body {
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-size: 0.94rem;
+        }
+
+        .local-chunks-panel {
+            margin-top: 0.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .confirm-bar {
+            margin-top: 0.85rem;
+            padding: 0.75rem 0.9rem;
+            border-radius: 10px;
+            background: var(--accent-soft);
+            border: 1px solid var(--local-border);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.65rem;
+        }
+
+        .confirm-text {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #174ea6;
+        }
+
+        .confirm-sub {
+            display: block;
+            font-size: 0.74rem;
+            font-weight: 400;
+            color: var(--muted);
+        }
+
+        details.sources {
+            margin-top: 0.75rem;
+            border-top: 1px solid var(--border);
+            padding-top: 0.6rem;
+        }
+
+        details.sources summary {
+            cursor: pointer;
+            font-size: 0.81rem;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .chunk-card {
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.7rem;
+            font-size: 0.82rem;
+            color: var(--text);
+        }
+
+        .chunk-meta {
+            color: var(--muted);
+            font-size: 0.74rem;
+            margin-bottom: 0.3rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .query-form {
+            display: flex;
+            gap: 0.6rem;
+        }
+
+        .query-form input {
+            flex: 1;
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 0.65rem 1rem;
+            color: var(--text);
+            font-size: 0.94rem;
+            outline: none;
+        }
+
+        .query-form input:focus {
+            border-color: var(--accent);
+            background: var(--panel);
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.14);
+        }
+
+        .hero-section {
+            max-width: 1280px;
+            width: 100%;
+            margin: 1.15rem auto 0;
+            padding: 0 1.25rem;
+        }
+
+        .hero-card {
+            background: linear-gradient(180deg, #ffffff 0%, #f6f9fc 100%);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.15rem 1.25rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+        }
+
+        .hero-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .hero-title-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #1e3a5f;
+        }
+
+        .hero-subtitle {
+            margin: 0;
+            font-size: 0.86rem;
+            color: var(--muted);
+        }
+
+        .hero-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .hero-diagram-wrap {
+            border: 1px solid #d5e0ec;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #f3f7fb;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+        }
+
+        .hero-diagram-wrap img {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: #f3f7fb;
+        }
+
+        .hero-card.collapsed .hero-diagram-wrap {
+            display: none;
+        }
+
+        .intro-banner {
+            background: linear-gradient(135deg, #ffffff 0%, #f1f6fc 60%, #edf7f7 100%);
+            border: 1px solid #d5e0ec;
+            border-radius: 16px;
+            padding: 1.25rem 1.4rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+        }
+
+        .intro-top {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .intro-tag {
+            display: inline-flex;
+            align-self: flex-start;
+            align-items: center;
+            gap: 0.35rem;
+            background: #1e3a5f;
+            color: #ffffff;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 0.2rem 0.65rem;
+            border-radius: 999px;
+        }
+
+        .intro-title {
+            margin: 0.1rem 0 0;
+            font-size: 1.12rem;
+            font-weight: 700;
+            color: #132a46;
+            letter-spacing: -0.01em;
+        }
+
+        .intro-desc {
+            margin: 0;
+            font-size: 0.87rem;
+            color: #475569;
+            line-height: 1.55;
+            max-width: 1020px;
+        }
+
+        .intro-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.75rem;
+        }
+
+        @media (max-width: 960px) {
+            .intro-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 560px) {
+            .intro-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .intro-feature {
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid #d8e3ee;
+            border-radius: 11px;
+            padding: 0.75rem 0.85rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .intro-feature-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #1e3a5f;
+        }
+
+        .intro-feature-text {
+            margin: 0;
+            font-size: 0.76rem;
+            color: #526071;
+            line-height: 1.45;
+        }
+
+        .deep-dive-card {
+            margin-top: 1rem;
+        }
+
+        .deep-dive-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.9rem;
+        }
+
+        @media (max-width: 900px) {
+            .deep-dive-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .deep-dive-card.collapsed .deep-dive-grid {
+            display: none;
+        }
+
+        .deep-dive-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            background: #ffffff;
+            border: 1px solid #d5e0ec;
+            border-radius: 12px;
+            padding: 0.75rem;
+        }
+
+        .deep-dive-item-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .deep-dive-item-title {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #1e3a5f;
+        }
+
+        .deep-dive-item-link {
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .deep-dive-item-link:hover {
+            text-decoration: underline;
+        }
+
+        .deep-dive-caption {
+            margin: 0;
+            font-size: 0.77rem;
+            color: var(--muted);
+            line-height: 1.45;
+        }
+
+        .site-footer {
+            background: var(--panel-alt);
+            border-top: 1px solid var(--border);
+            margin-top: 0.5rem;
+            padding: 1.5rem 1.25rem 1.75rem;
+            transition: background 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .site-footer .footer-inner,
+        .site-footer .footer-bottom {
+            opacity: 0.48;
+            filter: grayscale(85%);
+            transition: opacity 0.25s ease, filter 0.25s ease;
+        }
+
+        .site-footer:hover,
+        .site-footer:focus-within,
+        .site-footer.highlight-pulse {
+            background: var(--panel);
+        }
+
+        .site-footer:hover .footer-inner,
+        .site-footer:hover .footer-bottom,
+        .site-footer:focus-within .footer-inner,
+        .site-footer:focus-within .footer-bottom,
+        .site-footer.highlight-pulse .footer-inner,
+        .site-footer.highlight-pulse .footer-bottom {
+            opacity: 1;
+            filter: grayscale(0%);
+        }
+
+        .footer-inner {
+            max-width: 1240px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        @media (max-width: 860px) {
+            .footer-inner {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .footer-profile {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.38rem;
+            text-align: left;
+            max-width: 840px;
+            width: 100%;
+        }
+
+        .footer-eyebrow {
+            display: inline-block;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #1e3a5f;
+            background: #e8f0fe;
+            border: 1px solid #c5dafc;
+            padding: 0.14rem 0.55rem;
+            border-radius: 999px;
+            margin: 0 0 0.1rem;
+        }
+
+        .footer-name {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .footer-role {
+            width: 100%;
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: #1e3a5f;
+            margin: 0;
+            text-align: left;
+        }
+
+        .footer-exp {
+            width: 100%;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--accent);
+            margin: 0;
+            text-align: left;
+        }
+
+        .footer-bio {
+            width: 100%;
+            margin: 0.12rem 0 0;
+            font-size: 0.81rem;
+            color: var(--muted);
+            line-height: 1.55;
+            text-align: left;
+        }
+
+        .footer-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            margin-top: 0.32rem;
+        }
+
+        .footer-tag {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: #334155;
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 0.18rem 0.6rem;
+        }
+
+        .footer-connect {
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+            min-width: 210px;
+        }
+
+        .footer-connect-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .footer-link-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.48rem 0.85rem;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-decoration: none;
+            color: var(--text);
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            transition: border-color 0.15s, background 0.15s, color 0.15s;
+        }
+
+        .footer-link-btn:hover {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .footer-link-btn.primary-link {
+            background: #1e3a5f;
+            border-color: #1e3a5f;
+            color: #ffffff;
+        }
+
+        .footer-link-btn.primary-link:hover {
+            background: #274b73;
+            color: #ffffff;
+        }
+
+        .footer-bottom {
+            max-width: 1240px;
+            margin: 1rem auto 0;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            color: var(--muted);
+        }
+
+        .header-select {
+            background: var(--panel);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 0.1rem 0.4rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+            margin-left: 0.25rem;
+            outline: none;
+        }
+
+        .confirm-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .provider-select {
+            background: var(--panel);
+            color: var(--text);
+            border: 1px solid var(--local-border);
+            border-radius: 999px;
+            padding: 0.42rem 0.85rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .provider-select:focus, .header-select:focus {
+            border-color: var(--accent);
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div class="header-inner">
+        <div class="header-brand">
+            <img class="header-logo" src="./favicon.svg" alt="VectorPage AI AwiXLab logo" width="40" height="40">
+            <div class="title-group">
+                <h1>VectorPage AI - Hybrid RAG &amp; Threshold-Gated LLM Platform</h1>
+                <p>Hybrid Dense + Lexical Retrieval &rarr; Threshold &amp; User Confirmation Gate &rarr; Grounded or Fallback LLM</p>
+            </div>
+        </div>
+        <div class="config-pills" id="configPills">
+            <label class="pill" for="headerProviderSelect">
+                LLM:
+                <select class="header-select" id="headerProviderSelect" title="External LLM provider used for RAG or Fallback calls">
+                    <option value="GEMINI">Google Gemini</option>
+                    <option value="OPENAI">OpenAI</option>
+                </select>
+            </label>
+            <span class="pill">Model: <strong id="cfgModel">-</strong></span>
+            <label class="pill" for="thresholdInput">
+                Threshold:
+                <input class="threshold-input" id="thresholdInput" type="number" min="0" max="1" step="0.05" value="0.70">
+            </label>
+            <span class="pill">Top-K: <strong id="cfgMaxResults">-</strong></span>
+            <span class="pill">Indexed Chunks: <strong id="cfgTotalChunks">0</strong></span>
+            <span class="pill" id="cfgModuleStatus">Modules: <strong>Checking...</strong></span>
+            <a class="btn btn-ghost" href="./properties.html" style="text-decoration:none; color:var(--accent);">Runtime Properties</a>
+        </div>
+    </div>
+</header>
+
+<nav class="site-nav" aria-label="Main navigation">
+    <div class="nav-inner">
+        <button type="button" class="nav-link active" data-nav="home" aria-current="page">Home</button>
+        <button type="button" class="nav-link" data-nav="design">Design</button>
+        <button type="button" class="nav-link" data-nav="deployment">Deployment</button>
+        <button type="button" class="nav-link" data-nav="clouds">Clouds</button>
+        <button type="button" class="nav-link" data-nav="contact">Contact</button>
+    </div>
+</nav>
+
+<div id="tab-home" class="tab-panel active" role="tabpanel" aria-label="Home">
+<section class="hero-section" aria-label="About VectorPage AI">
+    <div class="intro-banner">
+        <div class="intro-top">
+            <span class="intro-tag">About VectorPage AI</span>
+            <h2 class="intro-title">Privacy-First Document Intelligence with Hybrid RAG &amp; Threshold-Gated LLM Routing</h2>
+            <p class="intro-desc">
+                VectorPage AI turns uploaded PDFs into an interactive, citation-grounded knowledge base while protecting cost and data privacy.
+                Documents are parsed, deduplicated, embedded, and summarized completely locally in-process—never sending document excerpts to an external LLM until hybrid search confirms relevance above your threshold and you explicitly approve the call.
+            </p>
+        </div>
+        <div class="intro-grid">
+            <div class="intro-feature">
+                <div class="intro-feature-title">1. Local Ingestion &amp; Auto-Summary</div>
+                <p class="intro-feature-text">Page-aware chunking, SHA-256 deduplication, and zero-LLM summaries with clickable key terms &amp; starter questions.</p>
+            </div>
+            <div class="intro-feature">
+                <div class="intro-feature-title">2. Hybrid RRF Retrieval</div>
+                <p class="intro-feature-text">Combines 384-d semantic vectors with BM25 / full-text term matching fused via RRF across one PDF or your full library.</p>
+            </div>
+            <div class="intro-feature">
+                <div class="intro-feature-title">3. Threshold &amp; Confirmation Gate</div>
+                <p class="intro-feature-text">Previews local page excerpts and relevance scores first, gating external streaming LLM calls on user confirmation.</p>
+            </div>
+            <div class="intro-feature">
+                <div class="intro-feature-title">4. Safe Fallback &amp; Persistence</div>
+                <p class="intro-feature-text">Routes low-confidence queries cleanly to general LLM fallback with clear notices, backed by In-Memory or PostgreSQL pgvector.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="hero-card" id="homeArchCard">
+        <div class="hero-header">
+            <div class="hero-title-wrap">
+                <span class="hero-eyebrow">System Architecture &amp; AI Workflow</span>
+                <p class="hero-subtitle">Upload PDFs for async indexing, verify local hybrid matches before external LLM calls, or route low-confidence queries cleanly to general fallback.</p>
+            </div>
+            <div class="hero-actions">
+                <a class="btn btn-ghost" href="./images/vectorpage-ai-architecture.jpg" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Open Full Image</a>
+                <button class="btn btn-ghost" id="toggleHomeArchBtn" type="button" aria-expanded="true">Hide Diagram</button>
+            </div>
+        </div>
+        <div class="hero-diagram-wrap">
+            <a href="./images/vectorpage-ai-architecture.jpg" target="_blank" rel="noopener noreferrer" title="Click to open full-size architecture diagram">
+                <img src="./images/vectorpage-ai-architecture.jpg" alt="VectorPage AI Hybrid RAG and Threshold-Gated LLM Platform Architecture Diagram" loading="eager">
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="playground-header" aria-label="Interactive Try It Out Workspace">
+    <div class="playground-banner">
+        <div class="playground-banner-left">
+            <span class="playground-eyebrow">Interactive Playground &bull; Live Sandbox</span>
+            <h2 class="playground-title">Try VectorPage AI Live — Test PDF Indexing, Hybrid Search &amp; LLM Gating</h2>
+            <p class="playground-sub">Upload any PDF on the left to build a local vector + BM25 index, inspect extracted summaries, then test retrieval and fallback in Step 2.</p>
+        </div>
+        <span class="playground-hint" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+            Start below in Step 1
+        </span>
+    </div>
+</section>
+
+<main>
+    <div class="left-col">
+        <section class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h2>1. PDF Knowledge Base</h2>
+                <button class="btn btn-ghost" id="clearBtn" type="button" title="Remove all indexed PDFs">Clear</button>
+            </div>
+
+            <div class="dropzone" id="dropzone">
+                <div class="dropzone-cue-row" aria-hidden="true">
+                    <span class="dropzone-arrow">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg>
+                    </span>
+                    <span class="dropzone-badge">Try Here &bull; Upload PDF</span>
+                </div>
+                <strong>Drop PDF here or click to browse</strong>
+                <p>Parsed with Apache PDFBox &amp; embedded locally in-process (max 25 MB)</p>
+                <input type="file" id="fileInput" accept=".pdf,application/pdf" hidden>
+            </div>
+
+            <div id="uploadProgressBox" class="upload-progress-box" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-busy="false">
+                <div class="upload-progress-header">
+                    <div class="upload-progress-left">
+                        <span class="spinner" aria-hidden="true"></span>
+                        <span class="upload-progress-text" id="uploadProgressText">Uploading PDF...</span>
+                    </div>
+                    <span class="upload-elapsed" id="uploadElapsed">0.0s</span>
+                </div>
+                <div class="progress-track" id="uploadProgressTrack">
+                    <div class="progress-fill" id="uploadProgressFill"></div>
+                </div>
+            </div>
+
+            <div id="uploadStatus" class="status-banner"></div>
+
+            <div>
+                <h2 style="font-size:0.88rem; margin-bottom:0.45rem; color:var(--muted);">Indexed Documents (click to view summary)</h2>
+                <div class="doc-list" id="docList">
+                    <div class="empty-state">No PDFs uploaded yet. Queries will fall back to Gemini general knowledge.</div>
+                </div>
+            </div>
+
+            <div class="doc-insights-box" id="docInsightsBox" aria-live="polite">
+                <div class="doc-insights-head">
+                    <span class="doc-insights-title" id="docInsightsTitle">Document Summary</span>
+                    <span class="doc-insights-tag" title="Generated locally via AllMiniLM-L6-v2 (384-d ONNX Centroid + MMR) and BM25 lexical extraction">Local: AllMiniLM-L6-v2</span>
+                </div>
+                <p class="doc-insights-summary" id="docInsightsSummary"></p>
+                <div id="docTermsSection" style="display:none;">
+                    <div class="doc-insights-label">Suggested Terms (click to search)</div>
+                    <div class="chips-row" id="docTermsRow"></div>
+                </div>
+                <div id="docQuestionsSection" style="display:none;">
+                    <div class="doc-insights-label">Suggested Questions (click to ask)</div>
+                    <div class="chips-row" id="docQuestionsRow"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h2>Flow Log</h2>
+                <button class="btn btn-ghost" id="clearLogBtn" type="button">Clear Log</button>
+            </div>
+            <div class="flow-console" id="flowConsole">
+                <div class="log-line" style="color:var(--muted);">Waiting for PDF uploads or queries...</div>
+            </div>
+        </section>
+    </div>
+
+    <section class="card chat-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+            <h2>2. Ask Questions</h2>
+            <span id="chatSubtitle" style="font-size:0.78rem; color:var(--muted);">Match &ge; threshold &rarr; Local Chunks (Confirm for LLM) &nbsp;|&nbsp; &lt; threshold &rarr; Confirm for LLM Fallback</span>
+        </div>
+
+        <div class="messages" id="messages">
+            <div class="empty-state" id="chatWelcome">
+                Upload a PDF and ask a question. External LLMs are never called automatically &mdash; both matched PDF excerpts and no-match fallback pause for your manual confirmation.
+            </div>
+        </div>
+
+        <div class="chat-footer">
+            <div class="scope-row">
+                <label for="docScopeSelect">Search Scope:</label>
+                <select id="docScopeSelect" class="scope-select">
+                    <option value="">All Indexed PDFs</option>
+                </select>
+            </div>
+
+            <form class="query-form" id="queryForm">
+                <input type="text" id="queryInput" placeholder="Ask something about your PDF or any general topic..." autocomplete="off" required>
+                <button class="btn btn-primary" id="askBtn" type="submit">Ask</button>
+            </form>
+        </div>
+    </section>
+</main>
+</div>
+
+<div id="tab-design" class="tab-panel" role="tabpanel" aria-label="Design">
+<section class="hero-section" style="margin-bottom: 1.5rem;" aria-label="System Design and Retrieval Architecture">
+    <div class="hero-card" id="heroCard">
+        <div class="hero-header">
+            <div class="hero-title-wrap">
+                <span class="hero-eyebrow">System Architecture &amp; AI Workflow</span>
+                <p class="hero-subtitle">Upload PDFs for async indexing, verify local hybrid matches before external LLM calls, or route low-confidence queries cleanly to general fallback.</p>
+            </div>
+            <div class="hero-actions">
+                <a class="btn btn-ghost" href="./images/vectorpage-ai-architecture.jpg" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Open Full Image</a>
+                <button class="btn btn-ghost" id="toggleArchBtn" type="button" aria-expanded="true">Hide Diagram</button>
+            </div>
+        </div>
+        <div class="hero-diagram-wrap">
+            <a href="./images/vectorpage-ai-architecture.jpg" target="_blank" rel="noopener noreferrer" title="Click to open full-size architecture diagram">
+                <img src="./images/vectorpage-ai-architecture.jpg" alt="VectorPage AI Hybrid RAG and Threshold-Gated LLM Platform Architecture Diagram" loading="eager">
+            </a>
+        </div>
+    </div>
+
+    <div class="hero-card deep-dive-card" id="deepDiveCard">
+        <div class="hero-header">
+            <div class="hero-title-wrap">
+                <span class="hero-eyebrow">Retrieval Deep Dive &bull; Query Encoding &amp; Hybrid Fusion</span>
+                <p class="hero-subtitle">How VectorPage AI pairs 384-d semantic vectors with BM25 / full-text tokenization and merges both ranked lists via Reciprocal Rank Fusion (RRF).</p>
+            </div>
+            <div class="hero-actions">
+                <button class="btn btn-ghost" id="toggleDeepDiveBtn" type="button" aria-expanded="true">Hide Deep Dive</button>
+            </div>
+        </div>
+        <div class="deep-dive-grid">
+            <div class="deep-dive-item">
+                <div class="deep-dive-item-head">
+                    <span class="deep-dive-item-title">1. Dual Query Representation (Semantic + Lexical)</span>
+                    <a class="deep-dive-item-link" href="./images/dual-query-representation.jpg" target="_blank" rel="noopener noreferrer">Open Full Image</a>
+                </div>
+                <div class="hero-diagram-wrap">
+                    <a href="./images/dual-query-representation.jpg" target="_blank" rel="noopener noreferrer" title="Click to open full-size Dual Query Encoding diagram">
+                        <img src="./images/dual-query-representation.jpg" alt="Dual Query Representation comparing Dense Query Embedding and Lexical Query Tokenizer" loading="lazy">
+                    </a>
+                </div>
+                <p class="deep-dive-caption">Encodes every prompt simultaneously as a compact 384-d Transformer vector (for intent/paraphrases) and normalized lexical tokens (for exact acronyms and codes).</p>
+            </div>
+
+            <div class="deep-dive-item">
+                <div class="deep-dive-item-head">
+                    <span class="deep-dive-item-title">2. Hybrid Reciprocal Rank Fusion (RRF) Retrieval</span>
+                    <a class="deep-dive-item-link" href="./images/hybrid-rrf-retrieval.jpg" target="_blank" rel="noopener noreferrer">Open Full Image</a>
+                </div>
+                <div class="hero-diagram-wrap">
+                    <a href="./images/hybrid-rrf-retrieval.jpg" target="_blank" rel="noopener noreferrer" title="Click to open full-size Hybrid RRF Retrieval diagram">
+                        <img src="./images/hybrid-rrf-retrieval.jpg" alt="Hybrid Reciprocal Rank Fusion combining Lexical Path BM25/FTS and Semantic Vector Path" loading="lazy">
+                    </a>
+                </div>
+                <p class="deep-dive-caption">Runs parallel keyword and vector searches and fuses both ranked lists with RRF (k=60 + calibrated lexical boost) before threshold gating.</p>
+            </div>
+        </div>
+    </div>
+</section>
+</div>
+
+<div id="tab-deployment" class="tab-panel" role="tabpanel" aria-label="Deployment">
+<section class="hero-section" style="margin-bottom: 1.5rem;" aria-label="Deployment and Infrastructure Architecture">
+    <div class="hero-card" id="deploymentCard">
+        <div class="hero-header">
+            <div class="hero-title-wrap">
+                <span class="hero-eyebrow">Deployment &amp; Infrastructure Architecture</span>
+                <p class="hero-subtitle">Browser SPA, embedded backend server, containerized PostgreSQL + pgvector persistence (or In-Memory profile), and pluggable Multi-Provider External AI Gateway.</p>
+            </div>
+            <div class="hero-actions">
+                <a class="btn btn-ghost" href="./images/vectorpage-deployment-architecture.jpg" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Open Full Image</a>
+                <button class="btn btn-ghost" id="toggleDeployBtn" type="button" aria-expanded="true">Hide Deployment</button>
+            </div>
+        </div>
+        <div class="hero-diagram-wrap">
+            <a href="./images/vectorpage-deployment-architecture.jpg" target="_blank" rel="noopener noreferrer" title="Click to open full-size Deployment Architecture diagram">
+                <img src="./images/vectorpage-deployment-architecture.jpg" alt="VectorPage AI Deployment Architecture showing Browser, Backend, Docker pgvector Container, and Multi-Provider AI Cloud" loading="lazy">
+            </a>
+        </div>
+    </div>
+</section>
+</div>
+
+<div id="tab-clouds" class="tab-panel" role="tabpanel" aria-label="Clouds">
+<section class="hero-section" style="margin-bottom: 1.5rem;" aria-label="AWS and GCP Cloud Deployment Architectures">
+    <div class="clouds-grid">
+        <div class="hero-card" id="gcpCloudCard">
+            <div class="hero-header">
+                <div class="hero-title-wrap">
+                    <span class="hero-eyebrow">Google Cloud (GCP) Deployment Architecture</span>
+                    <p class="hero-subtitle">Cloud Run Gen2 single-container deployment (Always-Free eligible at scale-to-zero), Artifact Registry, Secret Manager, optional Cloud SQL + pgvector, and External AI Cloud egress.</p>
+                </div>
+                <div class="hero-actions">
+                    <a class="btn btn-ghost" href="./images/vectorpage-gcp-deployment.jpg" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Open Full Image</a>
+                </div>
+            </div>
+            <div class="hero-diagram-wrap">
+                <a href="./images/vectorpage-gcp-deployment.jpg" target="_blank" rel="noopener noreferrer" title="Click to open full-size GCP Deployment Architecture diagram">
+                    <img src="./images/vectorpage-gcp-deployment.jpg" alt="VectorPage AI Google Cloud (GCP) Deployment Architecture showing Cloud Run, Artifact Registry, Secret Manager, Cloud SQL pgvector, and External AI Providers" loading="lazy">
+                </a>
+            </div>
+        </div>
+
+        <div class="hero-card" id="awsCloudCard">
+            <div class="hero-header">
+                <div class="hero-title-wrap">
+                    <span class="hero-eyebrow">AWS Cloud Deployment Architecture</span>
+                    <p class="hero-subtitle">Route 53 + ALB HTTPS/SSE ingress, AWS App Runner or ECS Fargate single container, Amazon ECR, Secrets Manager, optional RDS PostgreSQL 16 + pgvector, and External AI Cloud egress.</p>
+                </div>
+                <div class="hero-actions">
+                    <a class="btn btn-ghost" href="./images/vectorpage-aws-deployment.jpg" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Open Full Image</a>
+                </div>
+            </div>
+            <div class="hero-diagram-wrap">
+                <a href="./images/vectorpage-aws-deployment.jpg" target="_blank" rel="noopener noreferrer" title="Click to open full-size AWS Deployment Architecture diagram">
+                    <img src="./images/vectorpage-aws-deployment.jpg" alt="VectorPage AI AWS Deployment Architecture showing Route 53, ALB, App Runner or ECS Fargate, ECR, Secrets Manager, RDS pgvector, and External AI Providers" loading="lazy">
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+</div>
+
+<footer id="contactFooter" class="site-footer" aria-label="Developer Profile">
+    <div class="footer-inner">
+        <div class="footer-profile">
+            <span class="footer-eyebrow">Developer Portfolio</span>
+            <h2 class="footer-name">Alok Kumar</h2>
+            <p class="footer-role">Backend, Data &amp; AI Engineer</p>
+            <p class="footer-exp">10+ years building and scaling products across high-growth startups and large enterprises.</p>
+            <p class="footer-bio">
+                Experienced in architecting distributed backend services and petabyte-scale data lakes, warehouses, search, and analytics platforms using Java, Python, microservices, caching, messaging queues, Kafka, Spark, Flink, Airflow, Hive, HBase, Docker, and Kubernetes.
+                Currently building autonomous AI agents, RAG pipelines, MCP integrations, and model-agnostic LLM workflows with Google Antigravity and LangChain.
+            </p>
+            <div class="footer-tags">
+                <span class="footer-tag">Distributed Backend</span>
+                <span class="footer-tag">Petabyte Data Platforms</span>
+                <span class="footer-tag">Kafka &bull; Spark &bull; Flink &bull; Airflow</span>
+                <span class="footer-tag">AI Agents &bull; RAG &bull; MCP</span>
+                <span class="footer-tag">Docker &bull; Kubernetes</span>
+            </div>
+        </div>
+        <div class="footer-connect">
+            <span class="footer-connect-label">Connect &amp; Code</span>
+            <a class="footer-link-btn primary-link" href="https://www.linkedin.com/in/alokawi" target="_blank" rel="noopener noreferrer">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+                LinkedIn (/in/alokawi)
+            </a>
+            <a class="footer-link-btn" href="https://enginebogie.com/u/alokawi" target="_blank" rel="noopener noreferrer">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+                enginEBogie Profile
+            </a>
+            <a class="footer-link-btn" href="https://github.com/alokawi" target="_blank" rel="noopener noreferrer">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61a3.18 3.18 0 0 0-1.33-1.76c-1.09-.74.08-.73.08-.73a2.52 2.52 0 0 1 1.84 1.24 2.56 2.56 0 0 0 3.5 1 2.56 2.56 0 0 1 .76-1.61c-2.67-.3-5.47-1.33-5.47-5.93a4.64 4.64 0 0 1 1.24-3.22 4.3 4.3 0 0 1 .12-3.18s1-.32 3.3 1.23a11.38 11.38 0 0 1 6 0c2.3-1.55 3.3-1.23 3.3-1.23a4.3 4.3 0 0 1 .12 3.18 4.64 4.64 0 0 1 1.24 3.22c0 4.61-2.81 5.63-5.48 5.92a2.87 2.87 0 0 1 .82 2.23v3.3c0 .32.22.7.82.58A12 12 0 0 0 12 .5z"/></svg>
+                GitHub (alokawi)
+            </a>
+            <a class="footer-link-btn" href="https://x.com/alokawi" target="_blank" rel="noopener noreferrer">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                X (@alokawi)
+            </a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span>VectorPage AI - Hybrid RAG &amp; Threshold-Gated LLM Platform</span>
+        <span>Built by Alok Kumar &bull; Backend, Data &amp; AI Engineering</span>
+    </div>
+</footer>
+
+<script>
+    const navButtons = document.querySelectorAll('.nav-link[data-nav]');
+    const tabPanels = {
+        home: document.getElementById('tab-home'),
+        design: document.getElementById('tab-design'),
+        deployment: document.getElementById('tab-deployment'),
+        clouds: document.getElementById('tab-clouds')
+    };
+    const contactFooter = document.getElementById('contactFooter');
+
+    function setActiveTab(tabKey, pushHash = true) {
+        if (tabKey === 'contact') {
+            navButtons.forEach(btn => {
+                const isContact = btn.dataset.nav === 'contact';
+                btn.classList.toggle('active', isContact);
+                if (isContact) btn.setAttribute('aria-current', 'page');
+                else btn.removeAttribute('aria-current');
+            });
+            if (contactFooter) {
+                contactFooter.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                contactFooter.classList.add('highlight-pulse');
+                setTimeout(() => contactFooter.classList.remove('highlight-pulse'), 1400);
+            }
+            if (pushHash) history.replaceState(null, '', '#contact');
+            return;
+        }
+
+        const resolvedKey = tabPanels[tabKey] ? tabKey : 'home';
+        Object.entries(tabPanels).forEach(([key, panel]) => {
+            if (panel) panel.classList.toggle('active', key === resolvedKey);
+        });
+        navButtons.forEach(btn => {
+            const active = btn.dataset.nav === resolvedKey;
+            btn.classList.toggle('active', active);
+            if (active) btn.setAttribute('aria-current', 'page');
+            else btn.removeAttribute('aria-current');
+        });
+        if (pushHash) history.replaceState(null, '', `#${resolvedKey}`);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    navButtons.forEach(btn => {
+        btn.addEventListener('click', () => setActiveTab(btn.dataset.nav, true));
+    });
+
+    const initialHash = (window.location.hash || '').replace(/^#/, '').toLowerCase();
+    if (initialHash === 'design' || initialHash === 'deployment' || initialHash === 'clouds') {
+        setActiveTab(initialHash, false);
+    } else if (initialHash === 'contact') {
+        setActiveTab('contact', false);
+    }
+
+    function wireCollapseToggle(cardId, btnId, showText, hideText) {
+        const card = document.getElementById(cardId);
+        const btn = document.getElementById(btnId);
+        if (!card || !btn) return;
+        btn.addEventListener('click', () => {
+            const collapsed = card.classList.toggle('collapsed');
+            btn.textContent = collapsed ? showText : hideText;
+            btn.setAttribute('aria-expanded', String(!collapsed));
+        });
+    }
+
+    wireCollapseToggle('homeArchCard', 'toggleHomeArchBtn', 'Show Diagram', 'Hide Diagram');
+    wireCollapseToggle('heroCard', 'toggleArchBtn', 'Show Diagram', 'Hide Diagram');
+    wireCollapseToggle('deepDiveCard', 'toggleDeepDiveBtn', 'Show Deep Dive', 'Hide Deep Dive');
+    wireCollapseToggle('deploymentCard', 'toggleDeployBtn', 'Show Deployment', 'Hide Deployment');
+
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('fileInput');
+    const uploadProgressBox = document.getElementById('uploadProgressBox');
+    const uploadProgressText = document.getElementById('uploadProgressText');
+    const uploadElapsed = document.getElementById('uploadElapsed');
+    const uploadProgressTrack = document.getElementById('uploadProgressTrack');
+    const uploadProgressFill = document.getElementById('uploadProgressFill');
+    const uploadStatus = document.getElementById('uploadStatus');
+    let isUploading = false;
+    const docList = document.getElementById('docList');
+    const docInsightsBox = document.getElementById('docInsightsBox');
+    const docInsightsTitle = document.getElementById('docInsightsTitle');
+    const docInsightsSummary = document.getElementById('docInsightsSummary');
+    const docTermsSection = document.getElementById('docTermsSection');
+    const docTermsRow = document.getElementById('docTermsRow');
+    const docQuestionsSection = document.getElementById('docQuestionsSection');
+    const docQuestionsRow = document.getElementById('docQuestionsRow');
+    let indexedDocumentsCache = [];
+    let selectedDocumentId = null;
+    const clearBtn = document.getElementById('clearBtn');
+    const clearLogBtn = document.getElementById('clearLogBtn');
+    const flowConsole = document.getElementById('flowConsole');
+    const thresholdInput = document.getElementById('thresholdInput');
+    const headerProviderSelect = document.getElementById('headerProviderSelect');
+    const docScopeSelect = document.getElementById('docScopeSelect');
+    const cfgModuleStatus = document.getElementById('cfgModuleStatus');
+    const chatSubtitle = document.getElementById('chatSubtitle');
+    let availableProviders = [
+        { id: 'GEMINI', displayName: 'Google Gemini', modelName: 'gemini-3.5-flash-lite', apiKeyConfigured: false },
+        { id: 'OPENAI', displayName: 'OpenAI', modelName: 'gpt-4o-mini', apiKeyConfigured: false }
+    ];
+    let selectedLlmProvider = 'GEMINI';
+    let moduleState = {
+        backendConnected: false,
+        vectorStoreAvailable: false,
+        vectorStoreMode: 'UNKNOWN',
+        externalLlmAvailable: false
+    };
+
+    function applyModuleAvailabilityUI() {
+        const canUseStorage = moduleState.backendConnected && moduleState.vectorStoreAvailable;
+        dropzone.classList.toggle('disabled-module', !canUseStorage);
+        clearBtn.disabled = !canUseStorage;
+        docScopeSelect.disabled = !canUseStorage;
+        if (headerProviderSelect) {
+            headerProviderSelect.disabled = !moduleState.backendConnected;
+        }
+        thresholdInput.disabled = !moduleState.backendConnected;
+        queryInput.disabled = !canUseStorage;
+        askBtn.disabled = !canUseStorage;
+
+        if (!moduleState.backendConnected) {
+            cfgModuleStatus.className = 'pill warn';
+            cfgModuleStatus.innerHTML = 'Mode: <strong>Static Showcase (No Backend)</strong>';
+            queryInput.placeholder = 'Connect backend API to ask questions — diagrams & tabs remain live';
+            chatSubtitle.textContent = 'Static frontend mode — connect backend API for live PDF RAG';
+            const welcome = document.getElementById('chatWelcome');
+            if (welcome) {
+                welcome.textContent = 'Running in standalone Static UI Mode (no Spring Boot backend connected). All Architecture, Design, Deployment, AWS/GCP Cloud diagrams, and Developer Portfolio sections are live.';
+            }
+            return;
+        }
+
+        if (!moduleState.vectorStoreAvailable) {
+            cfgModuleStatus.className = 'pill warn';
+            cfgModuleStatus.innerHTML = 'Store: <strong>Unavailable</strong>';
+            queryInput.placeholder = 'Vector store unavailable — indexing & search temporarily paused';
+            chatSubtitle.textContent = 'Vector store disconnected';
+            return;
+        }
+
+        queryInput.placeholder = moduleState.externalLlmAvailable
+            ? 'Ask something about your PDF or any general topic...'
+            : 'Ask about your indexed PDFs (local chunk search active; no LLM key set)...';
+
+        const gatedSubtitle = 'Match >= threshold -> Local Chunks (Confirm for LLM) | < threshold -> Confirm for LLM Fallback';
+        if (!moduleState.externalLlmAvailable) {
+            cfgModuleStatus.className = 'pill warn';
+            cfgModuleStatus.innerHTML = 'Mode: <strong>Local RAG (No LLM Key)</strong>';
+            chatSubtitle.textContent = 'Local PDF upload, summaries & Hybrid RRF chunk search active (external LLM keys not set)';
+        } else if (moduleState.vectorStoreMode === 'IN_MEMORY_FALLBACK') {
+            cfgModuleStatus.className = 'pill warn';
+            cfgModuleStatus.innerHTML = 'Store: <strong>In-Memory Fallback</strong>';
+            chatSubtitle.textContent = gatedSubtitle;
+        } else if (moduleState.vectorStoreMode === 'IN_MEMORY') {
+            cfgModuleStatus.className = 'pill ok';
+            cfgModuleStatus.innerHTML = 'Store: <strong>In-Memory (No DB Needed)</strong>';
+            chatSubtitle.textContent = gatedSubtitle;
+        } else {
+            cfgModuleStatus.className = 'pill ok';
+            cfgModuleStatus.innerHTML = 'Modules: <strong>All Connected</strong>';
+            chatSubtitle.textContent = gatedSubtitle;
+        }
+    }
+
+    function getProviderOption(providerId) {
+        return availableProviders.find(p => p.id === providerId) || availableProviders[0];
+    }
+
+    function formatProviderChoiceLabel(provider) {
+        const keyHint = provider.apiKeyConfigured ? '' : ' [API key not set]';
+        return `${provider.displayName} (${provider.modelName})${keyHint}`;
+    }
+
+    function syncProviderUi(providerId) {
+        selectedLlmProvider = providerId || selectedLlmProvider || 'GEMINI';
+        if (headerProviderSelect) {
+            headerProviderSelect.value = selectedLlmProvider;
+        }
+        const active = getProviderOption(selectedLlmProvider);
+        if (active) {
+            document.getElementById('cfgModel').textContent = active.modelName || '-';
+        }
+    }
+
+    if (headerProviderSelect) {
+        headerProviderSelect.addEventListener('change', () => {
+            headerProviderSelect.dataset.edited = 'true';
+            syncProviderUi(headerProviderSelect.value);
+        });
+    }
+    const queryForm = document.getElementById('queryForm');
+    const queryInput = document.getElementById('queryInput');
+    const askBtn = document.getElementById('askBtn');
+    const messagesEl = document.getElementById('messages');
+    let hasLogEntries = false;
+
+    function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str ?? '';
+        return div.innerHTML;
+    }
+
+    function formatTime(isoOrDate) {
+        const d = isoOrDate ? new Date(isoOrDate) : new Date();
+        return d.toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function appendFlowLog(status, stage, message, timestamp) {
+        if (!hasLogEntries) {
+            flowConsole.innerHTML = '';
+            hasLogEntries = true;
+        }
+        const timeStr = formatTime(timestamp);
+        console.info(`[${timeStr}] [${stage}] (${status}) ${message}`);
+        const line = document.createElement('div');
+        line.className = 'log-line';
+        line.innerHTML = `<span class="log-time">[${escapeHtml(timeStr)}]</span> <span class="log-tag-${escapeHtml(status)}">[${escapeHtml(stage)}]</span> ${escapeHtml(message)}`;
+        flowConsole.appendChild(line);
+        flowConsole.scrollTop = flowConsole.scrollHeight;
+    }
+
+    clearLogBtn.addEventListener('click', () => {
+        hasLogEntries = false;
+        flowConsole.innerHTML = '<div class="log-line" style="color:var(--muted);">Log cleared.</div>';
+    });
+
+    function setUploadStatus(type, message) {
+        uploadStatus.className = `status-banner visible ${type}`;
+        uploadStatus.textContent = message;
+    }
+
+    function renderDocumentInsights(doc) {
+        if (!doc) {
+            docInsightsBox.classList.remove('visible');
+            return;
+        }
+        docInsightsBox.classList.add('visible');
+        docInsightsTitle.textContent = doc.filename || 'Document Summary';
+        docInsightsTitle.title = doc.filename || '';
+        docInsightsSummary.textContent = doc.summary && doc.summary.trim()
+                ? doc.summary
+                : 'No local summary stored for this document yet (upload again after clearing to generate one).';
+
+        const terms = Array.isArray(doc.suggestedTerms) ? doc.suggestedTerms : [];
+        if (terms.length > 0) {
+            docTermsSection.style.display = 'block';
+            docTermsRow.innerHTML = terms.map(term => `
+                <button type="button" class="insight-chip term" data-query-text="${escapeHtml('Explain ' + term)}" title="Search RAG / LLM for ${escapeHtml(term)}">
+                    ${escapeHtml(term)}
+                </button>
+            `).join('');
+        } else {
+            docTermsSection.style.display = 'none';
+            docTermsRow.innerHTML = '';
+        }
+
+        const questions = Array.isArray(doc.suggestedQuestions) ? doc.suggestedQuestions : [];
+        if (questions.length > 0) {
+            docQuestionsSection.style.display = 'block';
+            docQuestionsRow.innerHTML = questions.map(q => `
+                <button type="button" class="insight-chip question" data-query-text="${escapeHtml(q)}" title="Click to search this question">
+                    ${escapeHtml(q)}
+                </button>
+            `).join('');
+        } else {
+            docQuestionsSection.style.display = 'none';
+            docQuestionsRow.innerHTML = '';
+        }
+
+        docInsightsBox.querySelectorAll('[data-query-text]').forEach(chip => {
+            chip.addEventListener('click', () => triggerSuggestedSearch(chip.dataset.queryText, doc.documentId));
+        });
+    }
+
+    function selectDocumentInSidebar(documentId, syncScope = true) {
+        selectedDocumentId = documentId || null;
+        docList.querySelectorAll('.doc-item[data-doc-id]').forEach(item => {
+            item.classList.toggle('selected', item.dataset.docId === selectedDocumentId);
+        });
+        const doc = indexedDocumentsCache.find(d => d.documentId === selectedDocumentId) || null;
+        if (syncScope && doc) {
+            docScopeSelect.value = doc.documentId;
+        }
+        renderDocumentInsights(doc);
+    }
+
+    async function triggerSuggestedSearch(queryText, documentId) {
+        if (!queryText) return;
+        const parsedThreshold = parseFloat(thresholdInput.value);
+        const minScoreThreshold = Number.isFinite(parsedThreshold)
+                ? Math.min(1, Math.max(0, parsedThreshold))
+                : null;
+        if (documentId) {
+            docScopeSelect.value = documentId;
+        }
+        appendUserMessage(queryText);
+        await runStreamQuery(queryText, minScoreThreshold, false, docScopeSelect.value || null);
+    }
+
+    docScopeSelect.addEventListener('change', () => {
+        if (docScopeSelect.value) {
+            selectDocumentInSidebar(docScopeSelect.value, false);
+        }
+    });
+
+    async function refreshStatus() {
+        try {
+            const res = await fetch('./api/documents');
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}`);
+            }
+            const data = await res.json();
+            if (Array.isArray(data.providers) && data.providers.length > 0) {
+                availableProviders = data.providers;
+                if (headerProviderSelect) {
+                    headerProviderSelect.innerHTML = availableProviders.map(p =>
+                        `<option value="${escapeHtml(p.id)}">${escapeHtml(p.displayName)}${p.apiKeyConfigured ? '' : ' (no key)'}</option>`
+                    ).join('');
+                }
+            }
+            if (!headerProviderSelect?.dataset.edited && data.defaultProvider) {
+                selectedLlmProvider = data.defaultProvider;
+            }
+            syncProviderUi(selectedLlmProvider);
+            if (!data.providers && data.modelName) {
+                document.getElementById('cfgModel').textContent = data.modelName || '-';
+            }
+            if (data.ragConfig?.minScoreThreshold != null && !thresholdInput.dataset.edited) {
+                thresholdInput.value = data.ragConfig.minScoreThreshold.toFixed(2);
+            }
+            document.getElementById('cfgMaxResults').textContent = data.ragConfig?.maxResults ?? '-';
+            document.getElementById('cfgTotalChunks').textContent = data.totalChunks ?? 0;
+
+            const caps = data.capabilities || {};
+            moduleState = {
+                backendConnected: true,
+                vectorStoreAvailable: caps.vectorStoreAvailable !== undefined ? Boolean(caps.vectorStoreAvailable) : true,
+                vectorStoreMode: caps.vectorStoreMode || 'IN_MEMORY',
+                externalLlmAvailable: caps.externalLlmAvailable !== undefined
+                    ? Boolean(caps.externalLlmAvailable)
+                    : availableProviders.some(p => p.apiKeyConfigured)
+            };
+            applyModuleAvailabilityUI();
+
+            const previousScope = docScopeSelect.value;
+            docScopeSelect.innerHTML = '<option value="">All Indexed PDFs</option>';
+            indexedDocumentsCache = Array.isArray(data.documents) ? data.documents : [];
+
+            if (!moduleState.vectorStoreAvailable) {
+                selectedDocumentId = null;
+                docList.innerHTML = '<div class="empty-state">Vector store is temporarily unavailable.</div>';
+                renderDocumentInsights(null);
+            } else if (indexedDocumentsCache.length === 0) {
+                selectedDocumentId = null;
+                const activeProvider = getProviderOption(selectedLlmProvider);
+                docList.innerHTML = moduleState.externalLlmAvailable
+                    ? `<div class="empty-state">No PDFs uploaded yet. Queries will fall back to ${escapeHtml(activeProvider.displayName)} general knowledge.</div>`
+                    : '<div class="empty-state">No PDFs uploaded yet. Upload a PDF for local summaries, key terms, and hybrid chunk search (no external LLM configured).</div>';
+                renderDocumentInsights(null);
+            } else {
+                indexedDocumentsCache.forEach(doc => {
+                    const opt = document.createElement('option');
+                    opt.value = doc.documentId;
+                    opt.textContent = `${doc.filename} (${doc.pageCount || '?'} pg)`;
+                    docScopeSelect.appendChild(opt);
+                });
+                if (indexedDocumentsCache.some(d => d.documentId === previousScope)) {
+                    docScopeSelect.value = previousScope;
+                }
+
+                if (!selectedDocumentId || !indexedDocumentsCache.some(d => d.documentId === selectedDocumentId)) {
+                    selectedDocumentId = indexedDocumentsCache[indexedDocumentsCache.length - 1].documentId;
+                }
+
+                docList.innerHTML = indexedDocumentsCache.map(doc => `
+                    <div class="doc-item ${doc.documentId === selectedDocumentId ? 'selected' : ''}" data-doc-id="${escapeHtml(doc.documentId)}" title="${doc.contentHash ? 'SHA-256: ' + escapeHtml(doc.contentHash) : 'Click to inspect summary'}">
+                        <span class="doc-name" title="${escapeHtml(doc.filename)}">${escapeHtml(doc.filename)}</span>
+                        <div class="doc-actions">
+                            <span class="doc-chunks">${doc.pageCount || '?'} pg &bull; ${doc.chunkCount} chunks</span>
+                            <button class="btn-icon-del" type="button" data-delete-id="${escapeHtml(doc.documentId)}" data-delete-name="${escapeHtml(doc.filename)}" title="Delete this PDF">&times;</button>
+                        </div>
+                    </div>
+                `).join('');
+
+                docList.querySelectorAll('.doc-item[data-doc-id]').forEach(item => {
+                    item.addEventListener('click', () => selectDocumentInSidebar(item.dataset.docId, true));
+                });
+
+                docList.querySelectorAll('[data-delete-id]').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        deleteSingleDocument(btn.dataset.deleteId, btn.dataset.deleteName);
+                    });
+                });
+
+                selectDocumentInSidebar(selectedDocumentId, false);
+            }
+        } catch (err) {
+            console.warn('Backend module unavailable, operating in resilient static UI mode:', err);
+            moduleState = {
+                backendConnected: false,
+                vectorStoreAvailable: false,
+                vectorStoreMode: 'UNAVAILABLE',
+                externalLlmAvailable: false
+            };
+            document.getElementById('cfgModel').textContent = 'Static UI';
+            document.getElementById('cfgMaxResults').textContent = '-';
+            document.getElementById('cfgTotalChunks').textContent = '0';
+            applyModuleAvailabilityUI();
+            indexedDocumentsCache = [];
+            selectedDocumentId = null;
+            renderDocumentInsights(null);
+            docList.innerHTML = `
+                <div class="empty-state" style="display:flex; flex-direction:column; gap:0.45rem; align-items:flex-start;">
+                    <span>Static Showcase Mode: all tabs, architecture &amp; cloud diagrams are live. Connect the backend API to upload PDFs and run RAG search.</span>
+                    <button class="btn btn-ghost" type="button" id="retryBackendBtn">Retry Backend</button>
+                </div>
+            `;
+            document.getElementById('retryBackendBtn')?.addEventListener('click', refreshStatus);
+        }
+    }
+
+    thresholdInput.addEventListener('input', () => {
+        thresholdInput.dataset.edited = 'true';
+    });
+
+    function startUploadIndicator(filename) {
+        isUploading = true;
+        dropzone.classList.add('uploading');
+        uploadStatus.className = 'status-banner';
+        uploadProgressBox.classList.add('visible');
+        uploadProgressBox.setAttribute('aria-busy', 'true');
+        uploadProgressTrack.classList.remove('indeterminate');
+        uploadProgressFill.style.width = '0%';
+        uploadProgressText.textContent = `Uploading "${filename}"...`;
+        const startedAt = performance.now();
+        uploadElapsed.textContent = '0.0s';
+        return setInterval(() => {
+            uploadElapsed.textContent = ((performance.now() - startedAt) / 1000).toFixed(1) + 's';
+        }, 100);
+    }
+
+    function stopUploadIndicator(timerId) {
+        clearInterval(timerId);
+        isUploading = false;
+        dropzone.classList.remove('uploading');
+        uploadProgressBox.classList.remove('visible');
+        uploadProgressBox.setAttribute('aria-busy', 'false');
+        uploadProgressTrack.classList.remove('indeterminate');
+        uploadProgressFill.style.width = '0%';
+    }
+
+    async function uploadFile(file) {
+        if (!file || isUploading) return;
+        const timerId = startUploadIndicator(file.name);
+        appendFlowLog('INFO', 'PDF_UPLOAD', `Uploading & indexing "${file.name}" locally...`);
+        const formData = new FormData();
+        formData.append('file', file);
+
+        try {
+            const { status, payload } = await new Promise((resolve, reject) => {
+                const xhr = new XMLHttpRequest();
+                xhr.open('POST', '/api/documents/upload');
+
+                xhr.upload.onprogress = (event) => {
+                    if (event.lengthComputable && event.total > 0) {
+                        const pct = Math.min(100, Math.round((event.loaded / event.total) * 100));
+                        uploadProgressFill.style.width = `${pct}%`;
+                        uploadProgressBox.setAttribute('aria-valuenow', String(pct));
+                        if (pct < 100) {
+                            uploadProgressText.textContent = `Uploading "${file.name}" (${pct}%)...`;
+                        } else {
+                            uploadProgressTrack.classList.add('indeterminate');
+                            uploadProgressText.textContent = `Parsing, embedding & summarizing "${file.name}" locally (AllMiniLM-L6-v2)...`;
+                        }
+                    } else {
+                        uploadProgressTrack.classList.add('indeterminate');
+                        uploadProgressText.textContent = `Indexing & summarizing "${file.name}" locally (AllMiniLM-L6-v2)...`;
+                    }
+                };
+
+                xhr.upload.onload = () => {
+                    uploadProgressTrack.classList.add('indeterminate');
+                    uploadProgressText.textContent = `Parsing, embedding & summarizing "${file.name}" locally (AllMiniLM-L6-v2)...`;
+                };
+
+                xhr.onload = () => {
+                    let parsed = {};
+                    try {
+                        parsed = JSON.parse(xhr.responseText || '{}');
+                    } catch (_) {
+                        parsed = { message: xhr.responseText || `HTTP ${xhr.status}` };
+                    }
+                    resolve({ status: xhr.status, payload: parsed });
+                };
+
+                xhr.onerror = () => reject(new Error('Network error while uploading PDF.'));
+                xhr.send(formData);
+            });
+
+            if (status < 200 || status >= 300) {
+                setUploadStatus('error', payload.message || 'Failed to upload PDF.');
+                appendFlowLog('ERROR', 'PDF_UPLOAD', payload.message || 'Upload failed.');
+                return;
+            }
+            if (payload.duplicate) {
+                const dupMsg = payload.message || `"${payload.filename}" is already indexed (duplicate skipped).`;
+                setUploadStatus('info', dupMsg);
+                appendFlowLog('INFO', 'PDF_DUPLICATE', dupMsg);
+            } else {
+                const msg = `Indexed "${payload.filename}" (${payload.pageCount} page(s), ${payload.chunksIndexed} chunks, ${payload.charactersExtracted.toLocaleString()} chars; total chunks: ${payload.totalChunksInStore}).`;
+                setUploadStatus('success', msg);
+                appendFlowLog('DONE', 'PDF_INDEXED', msg);
+                const termCount = Array.isArray(payload.suggestedTerms) ? payload.suggestedTerms.length : 0;
+                const questionCount = Array.isArray(payload.suggestedQuestions) ? payload.suggestedQuestions.length : 0;
+                appendFlowLog(
+                    'DONE',
+                    'LOCAL_SUMMARY',
+                    `Generated initial summary (${termCount} suggested terms, ${questionCount} questions) locally using AllMiniLM-L6-v2 (384-d ONNX Centroid + MMR) & BM25 lexical extraction (zero Gemini call).`
+                );
+            }
+            if (payload.documentId) {
+                selectedDocumentId = payload.documentId;
+                docScopeSelect.value = payload.documentId;
+            }
+            await refreshStatus();
+        } catch (err) {
+            setUploadStatus('error', 'Upload failed: ' + err.message);
+            appendFlowLog('ERROR', 'PDF_UPLOAD', err.message);
+        } finally {
+            stopUploadIndicator(timerId);
+        }
+    }
+
+    dropzone.addEventListener('click', () => {
+        if (!moduleState.backendConnected || !moduleState.vectorStoreAvailable || isUploading) {
+            setUploadStatus('info', 'PDF upload is unavailable while the backend/vector store is offline.');
+            return;
+        }
+        fileInput.click();
+    });
+    fileInput.addEventListener('change', () => {
+        if (fileInput.files.length > 0) {
+            uploadFile(fileInput.files[0]);
+            fileInput.value = '';
+        }
+    });
+
+    dropzone.addEventListener('dragover', (e) => {
+        if (!moduleState.backendConnected || !moduleState.vectorStoreAvailable) return;
+        e.preventDefault();
+        dropzone.classList.add('dragover');
+    });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+        if (!moduleState.backendConnected || !moduleState.vectorStoreAvailable) {
+            setUploadStatus('info', 'PDF upload is unavailable while the backend/vector store is offline.');
+            return;
+        }
+        if (e.dataTransfer.files.length > 0) {
+            uploadFile(e.dataTransfer.files[0]);
+        }
+    });
+
+    async function deleteSingleDocument(documentId, filename) {
+        try {
+            const res = await fetch(`/api/documents/${encodeURIComponent(documentId)}`, { method: 'DELETE' });
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                setUploadStatus('error', err.message || `Failed to delete "${filename}".`);
+                return;
+            }
+            if (docScopeSelect.value === documentId) {
+                docScopeSelect.value = '';
+            }
+            if (selectedDocumentId === documentId) {
+                selectedDocumentId = null;
+            }
+            const msg = `Deleted "${filename}" from local vector store.`;
+            setUploadStatus('info', msg);
+            appendFlowLog('INFO', 'PDF_DELETED', msg);
+            await refreshStatus();
+        } catch (err) {
+            setUploadStatus('error', 'Delete failed: ' + err.message);
+        }
+    }
+
+    clearBtn.addEventListener('click', async () => {
+        try {
+            const res = await fetch('/api/documents', { method: 'DELETE' });
+            if (res.ok) {
+                selectedDocumentId = null;
+                docScopeSelect.value = '';
+                setUploadStatus('info', 'Vector store cleared.');
+                appendFlowLog('INFO', 'VECTOR_STORE_CLEAR', 'Cleared all documents and embeddings from local vector store.');
+                await refreshStatus();
+            }
+        } catch (err) {
+            setUploadStatus('error', 'Failed to clear store: ' + err.message);
+        }
+    });
+
+    function appendUserMessage(text) {
+        const welcome = document.getElementById('chatWelcome');
+        if (welcome) welcome.remove();
+        const div = document.createElement('div');
+        div.className = 'message user';
+        div.innerHTML = `<div class="answer-body">${escapeHtml(text)}</div>`;
+        messagesEl.appendChild(div);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function createStreamingAssistantCard(initialStatusText) {
+        const div = document.createElement('div');
+        div.className = 'message assistant';
+        div.innerHTML = `
+            <div class="msg-header">
+                <span class="badge running" data-role="badge">PROCESSING &middot; Pipeline Running</span>
+                <span class="score-meta" data-role="score">${escapeHtml(initialStatusText || 'Checking local vector store...')}</span>
+            </div>
+            <div class="flow-steps-box">
+                <div class="flow-steps-title">Execution Flow Steps</div>
+                <ol class="flow-step-list" data-role="steps"></ol>
+            </div>
+            <div data-role="notice"></div>
+            <div class="answer-body" data-role="answer" style="color:var(--muted);">Waiting for pipeline completion...</div>
+            <div data-role="actions"></div>
+            <div data-role="sources"></div>
+        `;
+        messagesEl.appendChild(div);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+        return div;
+    }
+
+    function addStepToCard(card, step) {
+        const stepsList = card.querySelector('[data-role="steps"]');
+        const li = document.createElement('li');
+        li.className = 'flow-step-item';
+        li.innerHTML = `
+            <span class="step-num ${escapeHtml(step.status)}">${step.stepNumber}</span>
+            <span>${escapeHtml(step.message)}</span>
+        `;
+        stepsList.appendChild(li);
+        appendFlowLog(step.status, step.stage, `${step.stepNumber}. ${step.message}`, step.timestamp);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function renderChunkCards(chunks) {
+        return chunks.map(chunk => {
+            const pageTag = chunk.pageNumber != null ? `Page ${chunk.pageNumber} &bull; ` : '';
+            const details = [];
+            if (chunk.vectorScore != null) {
+                details.push(`Vec: ${chunk.vectorScore.toFixed(3)}`);
+            }
+            if (chunk.bm25Score != null) {
+                details.push(`BM25: ${chunk.bm25Score.toFixed(2)}`);
+            }
+            const scoreBreakdown = details.length > 0 ? ` (${details.join(' | ')})` : '';
+            return `
+            <div class="chunk-card">
+                <div class="chunk-meta">
+                    <span>${escapeHtml(chunk.filename || 'PDF')} &bull; ${pageTag}Chunk #${chunk.chunkIndex ?? '?'}</span>
+                    <span>Score: ${chunk.score.toFixed(3)}${scoreBreakdown}</span>
+                </div>
+                <div style="white-space:pre-wrap;">${escapeHtml(chunk.text)}</div>
+            </div>
+        `;
+        }).join('');
+    }
+
+    function appendConfirmExternalLlmBar(actionsEl, card, data, promptHeading, actionLabel) {
+        const confirmBar = document.createElement('div');
+        confirmBar.className = 'confirm-bar';
+        const initialProvider = getProviderOption(selectedLlmProvider);
+        const providerOptionsHtml = availableProviders.map(p =>
+            `<option value="${escapeHtml(p.id)}" ${p.id === initialProvider.id ? 'selected' : ''}>${escapeHtml(formatProviderChoiceLabel(p))}</option>`
+        ).join('');
+        const canCallInitial = Boolean(initialProvider.apiKeyConfigured);
+        confirmBar.innerHTML = `
+            <div class="confirm-text">
+                ${escapeHtml(promptHeading)}
+                <span class="confirm-sub" data-role="confirm-sub">${
+                    canCallInitial
+                        ? 'Choose provider and confirm manually to send this request to an external LLM'
+                        : `${escapeHtml(initialProvider.displayName)} API key is not configured — switch provider or add key`
+                }</span>
+            </div>
+            <div class="confirm-controls">
+                <select class="provider-select" aria-label="Choose external LLM provider">
+                    ${providerOptionsHtml}
+                </select>
+                <button class="btn btn-external" type="button" ${canCallInitial ? '' : 'disabled'}>${
+                    canCallInitial
+                        ? `${escapeHtml(actionLabel)} (${escapeHtml(initialProvider.displayName)})`
+                        : `${escapeHtml(initialProvider.displayName)} Unavailable`
+                }</button>
+            </div>
+        `;
+        const providerSelect = confirmBar.querySelector('.provider-select');
+        const confirmBtn = confirmBar.querySelector('button');
+        const confirmSub = confirmBar.querySelector('[data-role="confirm-sub"]');
+        providerSelect.addEventListener('change', () => {
+            const chosen = getProviderOption(providerSelect.value);
+            syncProviderUi(chosen.id);
+            if (headerProviderSelect) {
+                headerProviderSelect.dataset.edited = 'true';
+            }
+            if (chosen.apiKeyConfigured) {
+                confirmBtn.disabled = false;
+                confirmBtn.textContent = `${actionLabel} (${chosen.displayName})`;
+                confirmSub.textContent = 'Choose provider and confirm manually to send this request to an external LLM';
+            } else {
+                confirmBtn.disabled = true;
+                confirmBtn.textContent = `${chosen.displayName} Unavailable`;
+                confirmSub.textContent = `${chosen.displayName} API key is not configured — switch provider or add key`;
+            }
+        });
+        const scopedDocumentId = card.dataset.documentId || null;
+        confirmBtn.addEventListener('click', () => {
+            const chosen = getProviderOption(providerSelect.value || selectedLlmProvider);
+            if (!chosen.apiKeyConfigured) return;
+            providerSelect.disabled = true;
+            confirmBtn.disabled = true;
+            confirmBtn.textContent = 'Confirmed';
+            runStreamQuery(data.query, data.threshold, true, scopedDocumentId, chosen.id);
+        });
+        actionsEl.appendChild(confirmBar);
+    }
+
+    function finalizeAssistantCard(card, data) {
+        const badge = card.querySelector('[data-role="badge"]');
+        const scoreEl = card.querySelector('[data-role="score"]');
+        const noticeEl = card.querySelector('[data-role="notice"]');
+        const answerEl = card.querySelector('[data-role="answer"]');
+        const actionsEl = card.querySelector('[data-role="actions"]');
+        const sourcesEl = card.querySelector('[data-role="sources"]');
+
+        if (data.totalChunksChecked === 0) {
+            scoreEl.textContent = `0 chunks in store (threshold: ${data.threshold.toFixed(2)})`;
+        } else if (data.topScore != null) {
+            const cmp = data.topScore >= data.threshold ? '>=' : '<';
+            scoreEl.textContent = `Best score: ${data.topScore.toFixed(3)} ${cmp} ${data.threshold.toFixed(2)} (${data.totalChunksChecked} chunks checked)`;
+        }
+
+        if (data.mode === 'LOCAL_MATCH') {
+            badge.className = 'badge local';
+            badge.innerHTML = 'LOCAL RESULT &middot; Matched PDF Chunks';
+            noticeEl.innerHTML = `<div class="notice-box local">${escapeHtml(data.notice)}</div>`;
+            answerEl.innerHTML = '';
+            answerEl.style.color = '';
+            actionsEl.innerHTML = '';
+            sourcesEl.innerHTML = `
+                <div class="local-chunks-panel">
+                    ${renderChunkCards(data.matchedChunks || [])}
+                </div>
+            `;
+            appendConfirmExternalLlmBar(
+                actionsEl,
+                card,
+                data,
+                'Send these matched chunks + query to an external LLM?',
+                'Call External LLM'
+            );
+        } else if (data.mode === 'RAG') {
+            badge.className = 'badge rag';
+            badge.innerHTML = 'RAG &middot; Grounded in PDF (External LLM)';
+            noticeEl.innerHTML = `<div class="notice-box rag">${escapeHtml(data.notice)}</div>`;
+            answerEl.style.color = '';
+            answerEl.textContent = data.answer;
+            actionsEl.innerHTML = '';
+            if (data.matchedChunks && data.matchedChunks.length > 0) {
+                const usedProvider = card.dataset.providerLabel || getProviderOption(selectedLlmProvider).displayName;
+                sourcesEl.innerHTML = `
+                    <details class="sources">
+                        <summary>View ${data.matchedChunks.length} matched PDF chunk(s) sent to ${escapeHtml(usedProvider)}</summary>
+                        <div class="local-chunks-panel">
+                            ${renderChunkCards(data.matchedChunks)}
+                        </div>
+                    </details>
+                `;
+            }
+        } else if (data.awaitingExternalLlmConfirmation) {
+            badge.className = 'badge fallback';
+            badge.innerHTML = 'NO PDF MATCH &middot; Waiting for Confirmation';
+            noticeEl.innerHTML = `<div class="notice-box fallback">${escapeHtml(data.notice)}</div>`;
+            answerEl.innerHTML = '';
+            answerEl.style.color = '';
+            actionsEl.innerHTML = '';
+            sourcesEl.innerHTML = '';
+            appendConfirmExternalLlmBar(
+                actionsEl,
+                card,
+                data,
+                'Ask an external LLM using general knowledge instead?',
+                'Ask External LLM'
+            );
+        } else {
+            badge.className = 'badge fallback';
+            badge.innerHTML = 'FALLBACK &middot; General Knowledge (External LLM)';
+            noticeEl.innerHTML = `<div class="notice-box fallback">${escapeHtml(data.notice)}</div>`;
+            answerEl.style.color = '';
+            answerEl.textContent = data.answer;
+            actionsEl.innerHTML = '';
+            sourcesEl.innerHTML = '';
+        }
+
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function failAssistantCard(card, message) {
+        const badge = card.querySelector('[data-role="badge"]');
+        badge.className = 'badge fallback';
+        badge.textContent = 'ERROR';
+        card.querySelector('[data-role="notice"]').innerHTML =
+            `<div class="status-banner visible error">${escapeHtml(message)}</div>`;
+        card.querySelector('[data-role="answer"]').textContent = '';
+    }
+
+    async function consumeSseResponse(response, card) {
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder('utf-8');
+        const answerEl = card.querySelector('[data-role="answer"]');
+        const badgeEl = card.querySelector('[data-role="badge"]');
+        let buffer = '';
+        let streamingStarted = false;
+
+        while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+
+            let boundary;
+            while ((boundary = buffer.indexOf('\n\n')) !== -1) {
+                const rawEvent = buffer.slice(0, boundary).trim();
+                buffer = buffer.slice(boundary + 2);
+                if (!rawEvent) continue;
+
+                let eventName = 'message';
+                const dataLines = [];
+                for (const line of rawEvent.split(/\r?\n/)) {
+                    if (line.startsWith('event:')) {
+                        eventName = line.slice(6).trim();
+                    } else if (line.startsWith('data:')) {
+                        dataLines.push(line.slice(5).trim());
+                    }
+                }
+                if (dataLines.length === 0) continue;
+                const payload = JSON.parse(dataLines.join('\n'));
+
+                if (eventName === 'step') {
+                    addStepToCard(card, payload);
+                } else if (eventName === 'token') {
+                    if (!streamingStarted) {
+                        streamingStarted = true;
+                        answerEl.textContent = '';
+                        answerEl.style.color = '';
+                        const liveProvider = card.dataset.providerLabel || 'LLM';
+                        badgeEl.innerHTML = `STREAMING &middot; ${escapeHtml(liveProvider)} Live`;
+                    }
+                    answerEl.textContent += payload.text ?? '';
+                    messagesEl.scrollTop = messagesEl.scrollHeight;
+                } else if (eventName === 'result') {
+                    finalizeAssistantCard(card, payload);
+                } else if (eventName === 'error') {
+                    failAssistantCard(card, payload.message || 'Query failed.');
+                    appendFlowLog('ERROR', payload.error || 'ERROR', payload.message || 'Query failed.');
+                }
+            }
+        }
+    }
+
+    async function runStreamQuery(query, minScoreThreshold, confirmExternalLlm, documentId, llmProvider) {
+        const activeProvider = getProviderOption(llmProvider || selectedLlmProvider);
+        askBtn.disabled = true;
+        askBtn.textContent = confirmExternalLlm ? `Calling ${activeProvider.displayName}...` : 'Searching...';
+
+        const card = createStreamingAssistantCard(
+            confirmExternalLlm
+                ? `User confirmed: preparing ${activeProvider.displayName} call...`
+                : 'Checking local vector store...');
+        if (documentId) {
+            card.dataset.documentId = documentId;
+        }
+        card.dataset.providerLabel = activeProvider.displayName;
+
+        try {
+            const res = await fetch('/api/query/stream', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    query,
+                    minScoreThreshold,
+                    confirmExternalLlm,
+                    documentId: documentId || null,
+                    llmProvider: activeProvider.id
+                })
+            });
+
+            if (!res.ok) {
+                const errPayload = await res.json().catch(() => ({}));
+                failAssistantCard(card, errPayload.message || `HTTP ${res.status} error.`);
+                appendFlowLog('ERROR', 'HTTP_ERROR', errPayload.message || `HTTP ${res.status}`);
+                return;
+            }
+
+            await consumeSseResponse(res, card);
+        } catch (err) {
+            failAssistantCard(card, 'Request error: ' + err.message);
+            appendFlowLog('ERROR', 'NETWORK_ERROR', err.message);
+        } finally {
+            askBtn.disabled = false;
+            askBtn.textContent = 'Ask';
+            queryInput.focus();
+        }
+    }
+
+    queryForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!moduleState.backendConnected || !moduleState.vectorStoreAvailable) return;
+        const query = queryInput.value.trim();
+        if (!query) return;
+
+        const parsedThreshold = parseFloat(thresholdInput.value);
+        const minScoreThreshold = Number.isFinite(parsedThreshold)
+            ? Math.min(1, Math.max(0, parsedThreshold))
+            : null;
+
+        appendUserMessage(query);
+        queryInput.value = '';
+        if (indexedDocumentsCache.length === 0 && !moduleState.externalLlmAvailable) {
+            const card = createStreamingAssistantCard('Local-only mode active');
+            card.querySelector('[data-role="badge"]').className = 'badge local';
+            card.querySelector('[data-role="badge"]').textContent = 'LOCAL-ONLY MODE';
+            card.querySelector('[data-role="score"]').textContent = '0 PDFs indexed • 0 external LLM keys configured';
+            card.querySelector('[data-role="notice"]').innerHTML =
+                '<div class="notice-box local">External LLM keys are not configured, and no PDFs are uploaded yet. Upload a PDF in step 1 to run local summaries and Hybrid RRF chunk search without any LLM key.</div>';
+            card.querySelector('[data-role="answer"]').textContent = '';
+            return;
+        }
+        await runStreamQuery(query, minScoreThreshold, false, docScopeSelect.value || null);
+    });
+
+    refreshStatus();
+</script>
+</body>
+</html>
