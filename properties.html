@@ -365,6 +365,10 @@
                 <td id="rtJava">-</td>
             </tr>
             <tr>
+                <th>python.version</th>
+                <td id="rtPython">-</td>
+            </tr>
+            <tr>
                 <th>embeddingModel</th>
                 <td id="rtEmbed">-</td>
             </tr>
@@ -449,6 +453,7 @@
             document.getElementById('srvPort').textContent = data.serverPort ?? '-';
             document.getElementById('srvProfiles').textContent = (data.activeProfiles || []).join(', ');
             document.getElementById('rtJava').textContent = data.runtime?.javaVersion ?? '-';
+            document.getElementById('rtPython').textContent = data.runtime?.pythonVersion ?? '-';
             document.getElementById('rtEmbed').textContent = data.runtime?.embeddingModel ?? '-';
             document.getElementById('rtStore').textContent = data.runtime?.vectorStore ?? '-';
             document.getElementById('rtCounts').textContent =

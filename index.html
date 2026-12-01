@@ -1990,7 +1990,7 @@
         clearBtn.disabled = !canUseStorage;
         docScopeSelect.disabled = !canUseStorage;
         if (headerProviderSelect) {
-            headerProviderSelect.disabled = !moduleState.backendConnected;
+            headerProviderSelect.disabled = false;
         }
         thresholdInput.disabled = !moduleState.backendConnected;
         queryInput.disabled = !canUseStorage;
@@ -2281,7 +2281,7 @@
                 vectorStoreMode: 'UNAVAILABLE',
                 externalLlmAvailable: false
             };
-            document.getElementById('cfgModel').textContent = 'Static UI';
+            syncProviderUi(selectedLlmProvider);
             document.getElementById('cfgMaxResults').textContent = '-';
             document.getElementById('cfgTotalChunks').textContent = '0';
             applyModuleAvailabilityUI();
