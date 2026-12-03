@@ -722,9 +722,140 @@
         .scope-row {
             display: flex;
             align-items: center;
-            gap: 0.55rem;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.55rem 0.85rem;
             font-size: 0.8rem;
             color: var(--muted);
+        }
+
+        .scope-group {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+        }
+
+        .memory-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .memory-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.28rem 0.65rem;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--surface-soft);
+            color: var(--text);
+            font-size: 0.78rem;
+            font-weight: 500;
+            cursor: pointer;
+            user-select: none;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+
+        .memory-toggle input[type="checkbox"] {
+            accent-color: var(--accent);
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .memory-toggle.active {
+            border-color: var(--accent);
+            background: #eef4ff;
+            color: #174ea6;
+        }
+
+        .memory-toggle.disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .memory-toggle.disabled input[type="checkbox"] {
+            cursor: not-allowed;
+        }
+
+        .memory-badge {
+            font-size: 0.74rem;
+            font-variant-numeric: tabular-nums;
+            padding: 0.2rem 0.55rem;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--surface-soft);
+            color: var(--muted);
+        }
+
+        .memory-badge.has-history {
+            border-color: #c2e7ff;
+            background: #eef6ff;
+            color: #174ea6;
+            font-weight: 600;
+        }
+
+        .memory-reset-btn {
+            padding: 0.24rem 0.6rem;
+            font-size: 0.75rem;
+            border-radius: 999px;
+        }
+
+        .session-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem 0.75rem;
+            padding: 0.5rem 0.7rem;
+            border-radius: 10px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            font-size: 0.78rem;
+            color: var(--muted);
+        }
+
+        .session-toolbar-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .user-id-input {
+            width: 118px;
+            padding: 0.24rem 0.55rem;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--panel);
+            color: var(--text);
+            font-size: 0.78rem;
+            outline: none;
+        }
+
+        .user-id-input:focus {
+            border-color: var(--accent);
+        }
+
+        .session-select {
+            max-width: 240px;
+            padding: 0.26rem 0.65rem;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--panel);
+            color: var(--text);
+            font-size: 0.78rem;
+            outline: none;
+        }
+
+        .session-select:focus {
+            border-color: var(--accent);
+        }
+
+        .session-mini-btn {
+            padding: 0.22rem 0.58rem;
+            font-size: 0.74rem;
+            border-radius: 999px;
         }
 
         .scope-select {
@@ -1532,6 +1663,7 @@
             <span class="pill">Indexed Chunks: <strong id="cfgTotalChunks">0</strong></span>
             <span class="pill" id="cfgModuleStatus">Modules: <strong>Checking...</strong></span>
             <a class="btn btn-ghost" href="./properties.html" style="text-decoration:none; color:var(--accent);">Runtime Properties</a>
+            <a class="btn btn-ghost" href="./admin.html" style="text-decoration:none; color:var(--accent);">Admin Storage</a>
         </div>
     </div>
 </header>
@@ -1686,6 +1818,23 @@
             <span id="chatSubtitle" style="font-size:0.78rem; color:var(--muted);">Match &ge; threshold &rarr; Local Chunks (Confirm for LLM) &nbsp;|&nbsp; &lt; threshold &rarr; Confirm for LLM Fallback</span>
         </div>
 
+        <div class="session-toolbar" aria-label="User and saved conversation sessions">
+            <div class="session-toolbar-group">
+                <label for="userIdInput">User:</label>
+                <input type="text" id="userIdInput" class="user-id-input" maxlength="80" title="Logical user ID sent via X-User-Id for multi-user session isolation">
+                <button type="button" class="btn btn-ghost session-mini-btn" id="userSwitchBtn" title="Switch active user workspace">Set User</button>
+            </div>
+            <div class="session-toolbar-group">
+                <label for="savedSessionsSelect">History:</label>
+                <select id="savedSessionsSelect" class="session-select" title="Resume a persisted conversation or stay in the current tab session">
+                    <option value="">Current Tab Session</option>
+                </select>
+                <button type="button" class="btn btn-ghost session-mini-btn" id="newSessionBtn" title="Start a fresh conversation session">+ New</button>
+                <button type="button" class="btn btn-ghost session-mini-btn" id="deleteSessionBtn" title="Delete selected persisted session from storage">Delete</button>
+                <span class="memory-badge" id="memoryStorageBadge" title="Active backing storage for chat sessions">In-Memory</span>
+            </div>
+        </div>
+
         <div class="messages" id="messages">
             <div class="empty-state" id="chatWelcome">
                 Upload a PDF and ask a question. External LLMs are never called automatically &mdash; both matched PDF excerpts and no-match fallback pause for your manual confirmation.
@@ -1694,10 +1843,20 @@
 
         <div class="chat-footer">
             <div class="scope-row">
-                <label for="docScopeSelect">Search Scope:</label>
-                <select id="docScopeSelect" class="scope-select">
-                    <option value="">All Indexed PDFs</option>
-                </select>
+                <div class="scope-group">
+                    <label for="docScopeSelect">Search Scope:</label>
+                    <select id="docScopeSelect" class="scope-select">
+                        <option value="">All Indexed PDFs</option>
+                    </select>
+                </div>
+                <div class="memory-controls">
+                    <label class="memory-toggle" id="memoryToggleLabel" title="Include prior turns from this tab session on confirmed external LLM calls (off by default)">
+                        <input type="checkbox" id="memoryToggle">
+                        <span>Session Memory</span>
+                    </label>
+                    <span class="memory-badge" id="memoryBadge" title="Messages currently buffered in this tab session window">0/10</span>
+                    <button type="button" class="btn btn-ghost memory-reset-btn" id="memoryResetBtn" title="Clear buffered conversation memory for this tab">Reset</button>
+                </div>
             </div>
 
             <form class="query-form" id="queryForm">
@@ -1970,7 +2129,74 @@
     const thresholdInput = document.getElementById('thresholdInput');
     const headerProviderSelect = document.getElementById('headerProviderSelect');
     const docScopeSelect = document.getElementById('docScopeSelect');
+    const memoryToggle = document.getElementById('memoryToggle');
+    const memoryToggleLabel = document.getElementById('memoryToggleLabel');
+    const memoryBadge = document.getElementById('memoryBadge');
+    const memoryResetBtn = document.getElementById('memoryResetBtn');
+    const userIdInput = document.getElementById('userIdInput');
+    const userSwitchBtn = document.getElementById('userSwitchBtn');
+    const savedSessionsSelect = document.getElementById('savedSessionsSelect');
+    const newSessionBtn = document.getElementById('newSessionBtn');
+    const deleteSessionBtn = document.getElementById('deleteSessionBtn');
+    const memoryStorageBadge = document.getElementById('memoryStorageBadge');
     const cfgModuleStatus = document.getElementById('cfgModuleStatus');
+
+    function generateClientId(prefix) {
+        return (window.crypto && typeof window.crypto.randomUUID === 'function')
+            ? window.crypto.randomUUID()
+            : `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2, 10)}`;
+    }
+
+    function getOrCreateUserId() {
+        const storageKey = 'vectorpage.userId';
+        try {
+            const existing = window.localStorage.getItem(storageKey);
+            if (existing && existing.trim()) {
+                return existing.trim();
+            }
+            window.localStorage.setItem(storageKey, 'default-user');
+            return 'default-user';
+        } catch (err) {
+            return 'default-user';
+        }
+    }
+
+    function getOrCreateChatSessionId() {
+        const storageKey = 'vectorpage.chatSessionId';
+        try {
+            const existing = window.sessionStorage.getItem(storageKey);
+            if (existing && existing.trim()) {
+                return existing.trim();
+            }
+            const generated = generateClientId('sess');
+            window.sessionStorage.setItem(storageKey, generated);
+            return generated;
+        } catch (err) {
+            return generateClientId('sess');
+        }
+    }
+
+    function persistChatSessionId(sessionId) {
+        chatSessionId = sessionId;
+        try {
+            window.sessionStorage.setItem('vectorpage.chatSessionId', sessionId);
+        } catch (err) {
+            // ignore storage errors
+        }
+    }
+
+    let currentUserId = getOrCreateUserId();
+    if (userIdInput) {
+        userIdInput.value = currentUserId;
+    }
+    let chatSessionId = getOrCreateChatSessionId();
+
+    function buildUserHeaders(extra = {}) {
+        return {
+            'X-User-Id': currentUserId || 'default-user',
+            ...extra
+        };
+    }
     const chatSubtitle = document.getElementById('chatSubtitle');
     let availableProviders = [
         { id: 'GEMINI', displayName: 'Google Gemini', modelName: 'gemini-3.5-flash-lite', apiKeyConfigured: false },
@@ -1993,17 +2219,37 @@
             headerProviderSelect.disabled = false;
         }
         thresholdInput.disabled = !moduleState.backendConnected;
+        if (memoryToggle) {
+            memoryToggle.disabled = !moduleState.backendConnected;
+            if (!moduleState.backendConnected) {
+                memoryToggle.checked = false;
+            }
+            memoryToggleLabel?.classList.toggle('disabled', !moduleState.backendConnected);
+            memoryToggleLabel?.classList.toggle('active', Boolean(memoryToggle.checked && moduleState.backendConnected));
+        }
+        if (memoryResetBtn) {
+            memoryResetBtn.disabled = !moduleState.backendConnected;
+        }
+        if (userIdInput) userIdInput.disabled = !moduleState.backendConnected;
+        if (userSwitchBtn) userSwitchBtn.disabled = !moduleState.backendConnected;
+        if (savedSessionsSelect) savedSessionsSelect.disabled = !moduleState.backendConnected;
+        if (newSessionBtn) newSessionBtn.disabled = !moduleState.backendConnected;
+        if (deleteSessionBtn) deleteSessionBtn.disabled = !moduleState.backendConnected;
+        if (memoryBadge && !moduleState.backendConnected) {
+            memoryBadge.textContent = '0/10';
+            memoryBadge.classList.remove('has-history');
+        }
         queryInput.disabled = !canUseStorage;
         askBtn.disabled = !canUseStorage;
 
         if (!moduleState.backendConnected) {
             cfgModuleStatus.className = 'pill warn';
-            cfgModuleStatus.innerHTML = 'Mode: <strong>Static Showcase (No Backend)</strong>';
-            queryInput.placeholder = 'Connect backend API to ask questions — diagrams & tabs remain live';
-            chatSubtitle.textContent = 'Static frontend mode — connect backend API for live PDF RAG';
+            cfgModuleStatus.innerHTML = 'Status: <strong>Offline (Static UI)</strong>';
+            queryInput.placeholder = 'Backend API offline — diagrams and UI controls remain interactive';
+            chatSubtitle.textContent = 'Backend disconnected — displaying static UI without live search';
             const welcome = document.getElementById('chatWelcome');
             if (welcome) {
-                welcome.textContent = 'Running in standalone Static UI Mode (no Spring Boot backend connected). All Architecture, Design, Deployment, AWS/GCP Cloud diagrams, and Developer Portfolio sections are live.';
+                welcome.textContent = 'Backend API is not connected right now. Architecture diagrams, developer profile, and layout controls remain fully usable.';
             }
             return;
         }
@@ -2064,6 +2310,215 @@
         headerProviderSelect.addEventListener('change', () => {
             headerProviderSelect.dataset.edited = 'true';
             syncProviderUi(headerProviderSelect.value);
+        });
+    }
+
+    async function refreshMemoryBadge() {
+        if (!memoryBadge || !moduleState.backendConnected) {
+            return;
+        }
+        try {
+            const res = await fetch(`./api/memory/${encodeURIComponent(chatSessionId)}`, {
+                headers: buildUserHeaders()
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+            const count = Number(data.messageCount || 0);
+            const max = Number(data.maxMessages || 10);
+            memoryBadge.textContent = `${count}/${max}`;
+            memoryBadge.classList.toggle('has-history', count > 0);
+            if (memoryStorageBadge && data.storageBackend) {
+                memoryStorageBadge.textContent = data.storageBackend === 'POSTGRES' ? 'PostgreSQL' : 'In-Memory';
+                memoryStorageBadge.classList.toggle('has-history', data.storageBackend === 'POSTGRES');
+            }
+        } catch (err) {
+            // Keep badge non-blocking if backend briefly restarts
+        }
+    }
+
+    async function refreshSavedSessions() {
+        if (!savedSessionsSelect || !moduleState.backendConnected) {
+            return;
+        }
+        try {
+            const res = await fetch('./api/sessions', {
+                headers: buildUserHeaders()
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+            const sessions = Array.isArray(data.sessions) ? data.sessions : [];
+            if (memoryStorageBadge && data.storageBackend) {
+                memoryStorageBadge.textContent = data.storageBackend === 'POSTGRES' ? 'PostgreSQL' : 'In-Memory';
+                memoryStorageBadge.classList.toggle('has-history', data.storageBackend === 'POSTGRES');
+            }
+            const hasCurrentInSaved = sessions.some(s => s.sessionId === chatSessionId);
+            savedSessionsSelect.innerHTML = '';
+            if (!hasCurrentInSaved) {
+                const currentOpt = document.createElement('option');
+                currentOpt.value = chatSessionId;
+                currentOpt.textContent = 'Current Session (unsaved / new)';
+                savedSessionsSelect.appendChild(currentOpt);
+            }
+            sessions.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.sessionId;
+                const title = s.title || 'Conversation';
+                opt.textContent = `${title} (${s.totalMessages} msg${s.totalMessages === 1 ? '' : 's'})`;
+                savedSessionsSelect.appendChild(opt);
+            });
+            savedSessionsSelect.value = chatSessionId;
+        } catch (err) {
+            // Keep UI non-blocking
+        }
+    }
+
+    function resetChatViewportToWelcome(messageText) {
+        messagesEl.innerHTML = `
+            <div class="empty-state" id="chatWelcome">
+                ${escapeHtml(messageText || 'Upload a PDF and ask a question. External LLMs are never called automatically — both matched PDF excerpts and no-match fallback pause for your manual confirmation.')}
+            </div>
+        `;
+    }
+
+    async function loadSavedSession(targetSessionId) {
+        if (!targetSessionId || !moduleState.backendConnected) return;
+        try {
+            const res = await fetch(`./api/sessions/${encodeURIComponent(targetSessionId)}/messages`, {
+                headers: buildUserHeaders()
+            });
+            if (!res.ok) {
+                persistChatSessionId(targetSessionId);
+                resetChatViewportToWelcome();
+                await refreshMemoryBadge();
+                return;
+            }
+            const history = await res.json();
+            persistChatSessionId(history.sessionId);
+            messagesEl.innerHTML = '';
+            const records = Array.isArray(history.messages) ? history.messages : [];
+            if (records.length === 0) {
+                resetChatViewportToWelcome('Loaded empty session. Ask a question below to continue.');
+            } else {
+                records.forEach(msg => {
+                    if (msg.role === 'USER') {
+                        appendUserMessage(msg.content);
+                    } else {
+                        const card = createStreamingAssistantCard('');
+                        const stepsEl = card.querySelector('[data-role="steps"]');
+                        if (stepsEl) stepsEl.style.display = 'none';
+                        const badgeEl = card.querySelector('[data-role="badge"]');
+                        const isRag = msg.mode === 'RAG';
+                        badgeEl.className = isRag ? 'badge rag' : 'badge fallback';
+                        badgeEl.textContent = `${msg.mode || 'SAVED'}${msg.llmProvider ? ' • ' + msg.llmProvider : ''} (Restored)`;
+                        card.querySelector('[data-role="score"]').textContent = formatTime(msg.createdAt);
+                        card.querySelector('[data-role="answer"]').textContent = msg.content || '';
+                        messagesEl.appendChild(card);
+                    }
+                });
+                messagesEl.scrollTop = messagesEl.scrollHeight;
+            }
+            if (memoryToggle && !memoryToggle.checked && records.length > 0) {
+                memoryToggle.checked = true;
+                memoryToggleLabel?.classList.add('active');
+            }
+            await refreshMemoryBadge();
+            appendFlowLog('INFO', 'SESSION', `Loaded session '${history.title}' (${records.length} stored message(s)) for user '${history.userId}'.`);
+        } catch (err) {
+            appendFlowLog('ERROR', 'SESSION', 'Failed to load saved session: ' + err.message);
+        }
+    }
+
+    async function startNewChatSession() {
+        const freshId = generateClientId('sess');
+        persistChatSessionId(freshId);
+        resetChatViewportToWelcome();
+        await refreshMemoryBadge();
+        await refreshSavedSessions();
+        appendFlowLog('INFO', 'SESSION', `Started new session for user '${currentUserId}'.`);
+    }
+
+    async function applyUserSwitch(rawUserId) {
+        const nextUser = (rawUserId || '').trim().replace(/[^a-zA-Z0-9._@-]/g, '_') || 'default-user';
+        currentUserId = nextUser;
+        if (userIdInput) userIdInput.value = currentUserId;
+        try {
+            window.localStorage.setItem('vectorpage.userId', currentUserId);
+        } catch (err) {
+            // ignore storage errors
+        }
+        await startNewChatSession();
+        appendFlowLog('INFO', 'USER', `Active user switched to '${currentUserId}'.`);
+    }
+
+    if (userSwitchBtn && userIdInput) {
+        userSwitchBtn.addEventListener('click', () => applyUserSwitch(userIdInput.value));
+        userIdInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                applyUserSwitch(userIdInput.value);
+            }
+        });
+    }
+
+    if (savedSessionsSelect) {
+        savedSessionsSelect.addEventListener('change', () => {
+            const val = savedSessionsSelect.value;
+            if (val && val !== chatSessionId) {
+                loadSavedSession(val);
+            }
+        });
+    }
+
+    if (newSessionBtn) {
+        newSessionBtn.addEventListener('click', () => startNewChatSession());
+    }
+
+    if (deleteSessionBtn) {
+        deleteSessionBtn.addEventListener('click', async () => {
+            if (!moduleState.backendConnected) return;
+            try {
+                const res = await fetch(`./api/sessions/${encodeURIComponent(chatSessionId)}`, {
+                    method: 'DELETE',
+                    headers: buildUserHeaders()
+                });
+                if (res.ok || res.status === 404) {
+                    appendFlowLog('INFO', 'SESSION', `Deleted session '${chatSessionId}' for user '${currentUserId}'.`);
+                    await startNewChatSession();
+                }
+            } catch (err) {
+                appendFlowLog('ERROR', 'SESSION', 'Failed to delete session: ' + err.message);
+            }
+        });
+    }
+
+    if (memoryToggle) {
+        memoryToggle.addEventListener('change', () => {
+            memoryToggleLabel?.classList.toggle('active', Boolean(memoryToggle.checked && !memoryToggle.disabled));
+            appendFlowLog('INFO', 'MEMORY', memoryToggle.checked
+                ? 'Session Memory enabled for confirmed external LLM calls.'
+                : 'Session Memory disabled (stateless per-query mode).');
+        });
+    }
+
+    if (memoryResetBtn) {
+        memoryResetBtn.addEventListener('click', async () => {
+            if (!moduleState.backendConnected) return;
+            memoryResetBtn.disabled = true;
+            try {
+                const res = await fetch(`./api/memory/${encodeURIComponent(chatSessionId)}`, {
+                    method: 'DELETE',
+                    headers: buildUserHeaders()
+                });
+                if (res.ok) {
+                    await refreshMemoryBadge();
+                    await refreshSavedSessions();
+                    appendFlowLog('INFO', 'MEMORY', 'Cleared active memory window for this session.');
+                }
+            } catch (err) {
+                appendFlowLog('ERROR', 'MEMORY', 'Failed to reset session memory: ' + err.message);
+            } finally {
+                memoryResetBtn.disabled = !moduleState.backendConnected;
+            }
         });
     }
     const queryForm = document.getElementById('queryForm');
@@ -2219,6 +2674,8 @@
                     : availableProviders.some(p => p.apiKeyConfigured)
             };
             applyModuleAvailabilityUI();
+            refreshMemoryBadge();
+            refreshSavedSessions();
 
             const previousScope = docScopeSelect.value;
             docScopeSelect.innerHTML = '<option value="">All Indexed PDFs</option>';
@@ -2285,13 +2742,15 @@
             document.getElementById('cfgMaxResults').textContent = '-';
             document.getElementById('cfgTotalChunks').textContent = '0';
             applyModuleAvailabilityUI();
+            refreshMemoryBadge();
+            refreshSavedSessions();
             indexedDocumentsCache = [];
             selectedDocumentId = null;
             renderDocumentInsights(null);
             docList.innerHTML = `
                 <div class="empty-state" style="display:flex; flex-direction:column; gap:0.45rem; align-items:flex-start;">
-                    <span>Static Showcase Mode: all tabs, architecture &amp; cloud diagrams are live. Connect the backend API to upload PDFs and run RAG search.</span>
-                    <button class="btn btn-ghost" type="button" id="retryBackendBtn">Retry Backend</button>
+                    <span>Backend API unavailable (${escapeHtml(err.message)}). Diagrams &amp; static UI still work without backend modules.</span>
+                    <button class="btn btn-ghost" type="button" id="retryBackendBtn">Retry Connection</button>
                 </div>
             `;
             document.getElementById('retryBackendBtn')?.addEventListener('click', refreshStatus);
@@ -2328,8 +2787,17 @@
         uploadProgressFill.style.width = '0%';
     }
 
+    const CLIENT_MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+
     async function uploadFile(file) {
         if (!file || isUploading) return;
+        if (file.size > CLIENT_MAX_UPLOAD_BYTES) {
+            const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+            const msg = `"${file.name}" (${sizeMb} MB) exceeds the maximum allowed PDF upload size of 25 MB.`;
+            setUploadStatus('error', msg);
+            appendFlowLog('ERROR', 'PDF_UPLOAD', msg);
+            return;
+        }
         const timerId = startUploadIndicator(file.name);
         appendFlowLog('INFO', 'PDF_UPLOAD', `Uploading & indexing "${file.name}" locally...`);
         const formData = new FormData();
@@ -2338,7 +2806,7 @@
         try {
             const { status, payload } = await new Promise((resolve, reject) => {
                 const xhr = new XMLHttpRequest();
-                xhr.open('POST', '/api/documents/upload');
+                xhr.open('POST', './api/documents/upload');
 
                 xhr.upload.onprogress = (event) => {
                     if (event.lengthComputable && event.total > 0) {
@@ -2444,7 +2912,7 @@
 
     async function deleteSingleDocument(documentId, filename) {
         try {
-            const res = await fetch(`/api/documents/${encodeURIComponent(documentId)}`, { method: 'DELETE' });
+            const res = await fetch(`./api/documents/${encodeURIComponent(documentId)}`, { method: 'DELETE' });
             if (!res.ok) {
                 const err = await res.json().catch(() => ({}));
                 setUploadStatus('error', err.message || `Failed to delete "${filename}".`);
@@ -2467,7 +2935,7 @@
 
     clearBtn.addEventListener('click', async () => {
         try {
-            const res = await fetch('/api/documents', { method: 'DELETE' });
+            const res = await fetch('./api/documents', { method: 'DELETE' });
             if (res.ok) {
                 selectedDocumentId = null;
                 docScopeSelect.value = '';
@@ -2741,6 +3209,10 @@
                     messagesEl.scrollTop = messagesEl.scrollHeight;
                 } else if (eventName === 'result') {
                     finalizeAssistantCard(card, payload);
+                    if (memoryToggle?.checked) {
+                        refreshMemoryBadge();
+                        refreshSavedSessions();
+                    }
                 } else if (eventName === 'error') {
                     failAssistantCard(card, payload.message || 'Query failed.');
                     appendFlowLog('ERROR', payload.error || 'ERROR', payload.message || 'Query failed.');
@@ -2764,15 +3236,17 @@
         card.dataset.providerLabel = activeProvider.displayName;
 
         try {
-            const res = await fetch('/api/query/stream', {
+            const res = await fetch('./api/query/stream', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: buildUserHeaders({ 'Content-Type': 'application/json' }),
                 body: JSON.stringify({
                     query,
                     minScoreThreshold,
                     confirmExternalLlm,
                     documentId: documentId || null,
-                    llmProvider: activeProvider.id
+                    llmProvider: activeProvider.id,
+                    sessionId: chatSessionId,
+                    memoryEnabled: Boolean(memoryToggle && memoryToggle.checked)
                 })
             });
 

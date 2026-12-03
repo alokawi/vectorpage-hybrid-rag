@@ -3,7 +3,7 @@
 > **Frontend Showcase & Architecture Explorer** — Privacy-first Hybrid RAG (`AllMiniLM-L6-v2` + `BM25` + `RRF` + `pgvector`) with threshold & manual confirmation gating before calling external LLMs (**Google Gemini** / **OpenAI**).
 
 ## Live Static Frontend (GitHub Pages)
-This repository hosts the standalone static web application (`index.html`, `properties.html`, `favicon.svg`, and architecture/cloud diagrams under `images/`).
+This repository hosts the standalone static web application (`index.html`, `properties.html`, `admin.html`, `favicon.svg`, and architecture/cloud diagrams under `images/`).
 
 - **Home:** Interactive playground layout, About VectorPage AI, and System Architecture & AI Workflow
 - **Design:** Full workflow & Hybrid RRF / Dual Query Encoding deep-dive diagrams

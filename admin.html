@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin DB Storage - VectorPage AI</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+    <style>
+        :root {
+            --bg: #f8f9fd;
+            --panel: #ffffff;
+            --surface-soft: #fbfcff;
+            --border: #dadce0;
+            --text: #1a1c1e;
+            --muted: #5f6368;
+            --accent: #1a73e8;
+            --accent-hover: #1557b0;
+            --accent-soft: #e8f0fe;
+            --ok-bg: #e6f4ea;
+            --ok-border: #a8dab5;
+            --ok-text: #137333;
+            --warn-bg: #fef7e0;
+            --warn-border: #fde293;
+            --warn-text: #b06000;
+            --err-bg: #fce8e6;
+            --err-border: #f6aea9;
+            --err-text: #b3261e;
+            --shadow: 0 1px 3px rgba(60, 64, 67, 0.08), 0 1px 2px rgba(60, 64, 67, 0.04);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: "Google Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: var(--panel);
+            border-bottom: 1px solid var(--border);
+            padding: 0.95rem 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .header-logo {
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            display: block;
+        }
+
+        .title-group h1 {
+            margin: 0;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .title-group p {
+            margin: 0.15rem 0 0;
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 0.45rem 0.95rem;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            color: var(--text);
+            background: var(--panel);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .btn:hover { background: var(--surface-soft); }
+
+        .btn-primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+        }
+
+        .btn-danger {
+            color: var(--err-text);
+            border-color: var(--err-border);
+            background: #fff8f7;
+            padding: 0.25rem 0.65rem;
+            font-size: 0.76rem;
+        }
+
+        .btn-danger:hover {
+            background: var(--err-bg);
+        }
+
+        main {
+            flex: 1;
+            max-width: 1320px;
+            width: 100%;
+            margin: 1.5rem auto;
+            padding: 0 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .login-wrap {
+            max-width: 430px;
+            margin: 2.5rem auto;
+            width: 100%;
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            box-shadow: var(--shadow);
+            padding: 1.25rem 1.35rem;
+        }
+
+        .card h2 {
+            margin: 0 0 0.35rem;
+            font-size: 1.05rem;
+        }
+
+        .card-sub {
+            margin: 0 0 1rem;
+            font-size: 0.84rem;
+            color: var(--muted);
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            margin-bottom: 0.9rem;
+        }
+
+        .form-field label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .form-field input {
+            padding: 0.58rem 0.8rem;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .form-field input:focus {
+            border-color: var(--accent);
+        }
+
+        .alert {
+            padding: 0.65rem 0.85rem;
+            border-radius: 10px;
+            font-size: 0.83rem;
+            margin-bottom: 0.9rem;
+            border: 1px solid var(--border);
+        }
+
+        .alert.error {
+            background: var(--err-bg);
+            border-color: var(--err-border);
+            color: var(--err-text);
+        }
+
+        .alert.warn {
+            background: var(--warn-bg);
+            border-color: var(--warn-border);
+            color: var(--warn-text);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 0.9rem;
+        }
+
+        .stat-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.95rem 1.1rem;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-label {
+            font-size: 0.76rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .stat-value {
+            margin-top: 0.3rem;
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: var(--text);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .stat-foot {
+            margin-top: 0.25rem;
+            font-size: 0.77rem;
+            color: var(--muted);
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            background: var(--surface-soft);
+        }
+
+        .pill.ok {
+            background: var(--ok-bg);
+            border-color: var(--ok-border);
+            color: var(--ok-text);
+        }
+
+        .pill.warn {
+            background: var(--warn-bg);
+            border-color: var(--warn-border);
+            color: var(--warn-text);
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.85rem;
+        }
+
+        .filter-input {
+            padding: 0.42rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            font-size: 0.82rem;
+            min-width: 240px;
+            outline: none;
+        }
+
+        .filter-input:focus {
+            border-color: var(--accent);
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.84rem;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 0.65rem 0.75rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        th {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--muted);
+            background: var(--surface-soft);
+        }
+
+        tr.clickable:hover {
+            background: #f3f7ff;
+            cursor: pointer;
+        }
+
+        tr.selected-row {
+            background: var(--accent-soft);
+        }
+
+        .mono {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.78rem;
+        }
+
+        .num {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .empty-msg {
+            padding: 1rem;
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div class="header-brand">
+        <img class="header-logo" src="./favicon.svg" alt="VectorPage AI logo" width="38" height="38">
+        <div class="title-group">
+            <h1>Admin &mdash; PostgreSQL Conversation Storage</h1>
+            <p>Inspect per-user and per-session stored data, message counts, and PostgreSQL table footprint</p>
+        </div>
+    </div>
+    <div class="nav-actions">
+        <a class="btn" href="./">Back to Workspace</a>
+        <a class="btn" href="./properties.html">Runtime Properties</a>
+        <button type="button" class="btn" id="refreshBtn" style="display:none;">Refresh Stats</button>
+        <button type="button" class="btn" id="logoutBtn" style="display:none;">Sign Out</button>
+    </div>
+</header>
+
+<main>
+    <section id="loginSection" class="login-wrap" style="display:none;">
+        <div class="card">
+            <h2>Admin Sign-In</h2>
+            <p class="card-sub">Verified against one-way salted <span class="mono">PBKDF2WithHmacSHA256</span> hash (<span class="mono">ADMIN_PASSWORD_HASH</span>). No plaintext password is stored.</p>
+            <div id="loginConfigNotice" class="alert warn" style="display:none;"></div>
+            <div id="loginError" class="alert error" style="display:none;"></div>
+            <form id="loginForm">
+                <div class="form-field">
+                    <label for="usernameInput">Username</label>
+                    <input type="text" id="usernameInput" autocomplete="username" required value="admin">
+                </div>
+                <div class="form-field">
+                    <label for="passwordInput">Password</label>
+                    <input type="password" id="passwordInput" autocomplete="current-password" required placeholder="Enter admin password">
+                </div>
+                <button type="submit" class="btn btn-primary" id="loginSubmitBtn" style="width:100%; justify-content:center;">Sign In</button>
+            </form>
+        </div>
+    </section>
+
+    <section id="dashboardSection" style="display:none; flex-direction:column; gap:1.25rem;">
+        <div id="storageAlert" class="alert warn" style="display:none;"></div>
+
+        <div class="stats-grid" id="summaryGrid">
+            <div class="stat-card">
+                <div class="stat-label">Storage Engine</div>
+                <div class="stat-value" id="statBackend">-</div>
+                <div class="stat-foot" id="statDbSize">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Stored Chat Data</div>
+                <div class="stat-value" id="statTotalBytes">-</div>
+                <div class="stat-foot" id="statBytesBreakdown">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Users &amp; Sessions</div>
+                <div class="stat-value" id="statUsersSessions">-</div>
+                <div class="stat-foot">Distinct users / conversation sessions</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Messages Stored</div>
+                <div class="stat-value" id="statMessages">-</div>
+                <div class="stat-foot" id="statActiveWindow">-</div>
+            </div>
+        </div>
+
+        <div class="card" id="pgTablesCard" style="display:none;">
+            <h2>PostgreSQL Table Breakdown</h2>
+            <p class="card-sub">Live relation row counts and disk footprint reported via <span class="mono">pg_total_relation_size</span>.</p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Table</th>
+                        <th class="num">Row Count</th>
+                        <th class="num">Total Disk Size</th>
+                    </tr>
+                    </thead>
+                    <tbody id="pgTablesBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="toolbar">
+                <div>
+                    <h2 style="margin:0;">Storage by User</h2>
+                    <p class="card-sub" style="margin:0.15rem 0 0;">Click any user row to filter the session breakdown below.</p>
+                </div>
+                <button type="button" class="btn" id="clearUserFilterBtn" style="display:none;">Show All Users</button>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>User ID</th>
+                        <th class="num">Sessions</th>
+                        <th class="num">Total Messages</th>
+                        <th class="num">Active Window Msgs</th>
+                        <th class="num">Transcript Bytes</th>
+                        <th class="num">Window JSON Bytes</th>
+                        <th class="num">Total Stored</th>
+                        <th>Last Activity</th>
+                    </tr>
+                    </thead>
+                    <tbody id="usersBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="toolbar">
+                <div>
+                    <h2 style="margin:0;">Per-User, Per-Session Storage</h2>
+                    <p class="card-sub" style="margin:0.15rem 0 0;">Individual sessions stored with transcript size and active LangChain4j sliding window size.</p>
+                </div>
+                <input type="text" id="sessionFilterInput" class="filter-input" placeholder="Filter by user ID, session ID, or title...">
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>User ID</th>
+                        <th>Session ID</th>
+                        <th>Title</th>
+                        <th class="num">Messages</th>
+                        <th class="num">Window</th>
+                        <th class="num">Transcript</th>
+                        <th class="num">Window JSON</th>
+                        <th class="num">Total Stored</th>
+                        <th>Updated</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+                    <tbody id="sessionsBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script>
+    const loginSection = document.getElementById('loginSection');
+    const dashboardSection = document.getElementById('dashboardSection');
+    const loginForm = document.getElementById('loginForm');
+    const loginError = document.getElementById('loginError');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const storageAlert = document.getElementById('storageAlert');
+    const clearUserFilterBtn = document.getElementById('clearUserFilterBtn');
+    const sessionFilterInput = document.getElementById('sessionFilterInput');
+
+    let latestOverview = null;
+    let selectedUserFilter = null;
+
+    function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str ?? '';
+        return div.innerHTML;
+    }
+
+    function formatBytes(bytes) {
+        if (bytes == null || Number.isNaN(Number(bytes))) return '-';
+        const b = Number(bytes);
+        if (b < 1024) return `${b} B`;
+        if (b < 1024 * 1024) return `${(b / 1024).toFixed(2)} KB (${b} B)`;
+        return `${(b / (1024 * 1024)).toFixed(2)} MB (${b} B)`;
+    }
+
+    function formatInstant(iso) {
+        if (!iso) return '-';
+        const d = new Date(iso);
+        return Number.isNaN(d.getTime()) ? iso : d.toLocaleString();
+    }
+
+    function showLogin(message) {
+        loginSection.style.display = 'block';
+        dashboardSection.style.display = 'none';
+        refreshBtn.style.display = 'none';
+        logoutBtn.style.display = 'none';
+        if (message) {
+            loginError.textContent = message;
+            loginError.style.display = 'block';
+        } else {
+            loginError.style.display = 'none';
+        }
+    }
+
+    function showDashboard() {
+        loginSection.style.display = 'none';
+        dashboardSection.style.display = 'flex';
+        refreshBtn.style.display = 'inline-flex';
+        logoutBtn.style.display = 'inline-flex';
+    }
+
+    async function checkSessionAndLoad() {
+        try {
+            const res = await fetch('./api/admin/session');
+            if (!res.ok) {
+                showLogin();
+                return;
+            }
+            const data = await res.json();
+            if (data.authenticated) {
+                showDashboard();
+                await loadStorageOverview();
+            } else {
+                const noticeEl = document.getElementById('loginConfigNotice');
+                const submitBtn = document.getElementById('loginSubmitBtn');
+                if (data.configured === false && noticeEl) {
+                    noticeEl.innerHTML = 'Admin login is disabled because <span class="mono">ADMIN_PASSWORD_HASH</span> is not configured. Generate a one-way hash with <span class="mono">AdminPasswordHashCli</span> and set <span class="mono">ADMIN_PASSWORD_HASH</span> before starting the server.';
+                    noticeEl.style.display = 'block';
+                    if (submitBtn) submitBtn.disabled = true;
+                } else {
+                    if (noticeEl) noticeEl.style.display = 'none';
+                    if (submitBtn) submitBtn.disabled = false;
+                }
+                showLogin();
+            }
+        } catch (err) {
+            showLogin('Unable to contact backend server.');
+        }
+    }
+
+    async function loadStorageOverview() {
+        const res = await fetch('./api/admin/storage');
+        if (res.status === 401) {
+            showLogin('Session expired. Please sign in again.');
+            return;
+        }
+        if (!res.ok) {
+            storageAlert.textContent = `Failed to load storage metrics (HTTP ${res.status}).`;
+            storageAlert.style.display = 'block';
+            return;
+        }
+        latestOverview = await res.json();
+        renderOverview(latestOverview);
+    }
+
+    function renderOverview(data) {
+        const isPostgres = data.storageBackend === 'POSTGRES' && data.databaseConnected;
+        document.getElementById('statBackend').innerHTML = isPostgres
+            ? '<span class="pill ok">POSTGRESQL</span>'
+            : '<span class="pill warn">IN-MEMORY</span>';
+        document.getElementById('statDbSize').textContent = isPostgres
+            ? `DB total size: ${formatBytes(data.postgresDatabaseBytes)}`
+            : (data.storageDescription || 'Start with -Dspring.profiles.active=pgvector for Postgres persistence');
+
+        if (!isPostgres) {
+            storageAlert.textContent = 'Running in volatile In-Memory mode. Start the app with the pgvector Spring profile against PostgreSQL to persist chat data across restarts and inspect PostgreSQL relation sizes.';
+            storageAlert.style.display = 'block';
+        } else {
+            storageAlert.style.display = 'none';
+        }
+
+        document.getElementById('statTotalBytes').textContent = formatBytes(data.totalStoredBytes);
+        document.getElementById('statBytesBreakdown').textContent =
+            `Transcript: ${formatBytes(data.totalContentBytes)} • Window JSON: ${formatBytes(data.totalWindowJsonBytes)}`;
+        document.getElementById('statUsersSessions').textContent =
+            `${data.totalUsers} user(s) / ${data.totalSessions} session(s)`;
+        document.getElementById('statMessages').textContent = `${data.totalMessages}`;
+        document.getElementById('statActiveWindow').textContent =
+            `${data.totalActiveWindowMessages} currently inside active sliding windows`;
+
+        const pgCard = document.getElementById('pgTablesCard');
+        const pgBody = document.getElementById('pgTablesBody');
+        if (Array.isArray(data.tableStats) && data.tableStats.length > 0) {
+            pgCard.style.display = 'block';
+            pgBody.innerHTML = data.tableStats.map(t => `
+                <tr>
+                    <td class="mono">${escapeHtml(t.tableName)}</td>
+                    <td class="num">${t.rowCount}</td>
+                    <td class="num">${formatBytes(t.totalRelationBytes)}</td>
+                </tr>
+            `).join('');
+        } else {
+            pgCard.style.display = 'none';
+        }
+
+        renderUsersTable(data.users || []);
+        renderSessionsTable(data.sessions || []);
+    }
+
+    function renderUsersTable(users) {
+        const tbody = document.getElementById('usersBody');
+        clearUserFilterBtn.style.display = selectedUserFilter ? 'inline-flex' : 'none';
+        if (users.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="8" class="empty-msg">No user sessions stored yet.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = users.map(u => {
+            const isSelected = selectedUserFilter === u.userId;
+            return `
+                <tr class="clickable ${isSelected ? 'selected-row' : ''}" data-user-id="${escapeHtml(u.userId)}">
+                    <td class="mono"><strong>${escapeHtml(u.userId)}</strong></td>
+                    <td class="num">${u.sessionCount}</td>
+                    <td class="num">${u.totalMessages}</td>
+                    <td class="num">${u.activeWindowMessages}</td>
+                    <td class="num">${formatBytes(u.contentBytes)}</td>
+                    <td class="num">${formatBytes(u.windowJsonBytes)}</td>
+                    <td class="num"><strong>${formatBytes(u.totalBytes)}</strong></td>
+                    <td>${escapeHtml(formatInstant(u.lastActivityAt))}</td>
+                </tr>
+            `;
+        }).join('');
+
+        tbody.querySelectorAll('tr[data-user-id]').forEach(row => {
+            row.addEventListener('click', () => {
+                const uid = row.dataset.userId;
+                selectedUserFilter = selectedUserFilter === uid ? null : uid;
+                renderOverview(latestOverview);
+            });
+        });
+    }
+
+    function renderSessionsTable(sessions) {
+        const tbody = document.getElementById('sessionsBody');
+        const q = (sessionFilterInput.value || '').trim().toLowerCase();
+        const filtered = sessions.filter(s => {
+            if (selectedUserFilter && s.userId !== selectedUserFilter) return false;
+            if (!q) return true;
+            return (s.userId || '').toLowerCase().includes(q)
+                || (s.sessionId || '').toLowerCase().includes(q)
+                || (s.title || '').toLowerCase().includes(q);
+        });
+
+        if (filtered.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="10" class="empty-msg">No matching sessions found.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = filtered.map(s => `
+            <tr>
+                <td class="mono">${escapeHtml(s.userId)}</td>
+                <td class="mono" title="${escapeHtml(s.sessionId)}">${escapeHtml(s.sessionId)}</td>
+                <td>${escapeHtml(s.title || 'New Conversation')}</td>
+                <td class="num">${s.totalMessages}</td>
+                <td class="num">${s.activeWindowCount}</td>
+                <td class="num">${formatBytes(s.contentBytes)}</td>
+                <td class="num">${formatBytes(s.windowJsonBytes)}</td>
+                <td class="num"><strong>${formatBytes(s.totalBytes)}</strong></td>
+                <td>${escapeHtml(formatInstant(s.updatedAt))}</td>
+                <td>
+                    <button type="button" class="btn btn-danger"
+                            data-del-user="${escapeHtml(s.userId)}"
+                            data-del-session="${escapeHtml(s.sessionId)}">Delete</button>
+                </td>
+            </tr>
+        `).join('');
+
+        tbody.querySelectorAll('button[data-del-session]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const uid = btn.dataset.delUser;
+                const sid = btn.dataset.delSession;
+                const res = await fetch(`./api/admin/sessions?userId=${encodeURIComponent(uid)}&sessionId=${encodeURIComponent(sid)}`, {
+                    method: 'DELETE'
+                });
+                if (res.ok) {
+                    await loadStorageOverview();
+                }
+            });
+        });
+    }
+
+    loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        loginError.style.display = 'none';
+        const username = document.getElementById('usernameInput').value.trim();
+        const password = document.getElementById('passwordInput').value;
+        try {
+            const res = await fetch('./api/admin/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                loginError.textContent = data.message || 'Invalid credentials.';
+                loginError.style.display = 'block';
+                return;
+            }
+            document.getElementById('passwordInput').value = '';
+            showDashboard();
+            await loadStorageOverview();
+        } catch (err) {
+            loginError.textContent = 'Login request failed: ' + err.message;
+            loginError.style.display = 'block';
+        }
+    });
+
+    logoutBtn.addEventListener('click', async () => {
+        await fetch('./api/admin/logout', { method: 'POST' });
+        latestOverview = null;
+        selectedUserFilter = null;
+        showLogin();
+    });
+
+    refreshBtn.addEventListener('click', () => loadStorageOverview());
+    clearUserFilterBtn.addEventListener('click', () => {
+        selectedUserFilter = null;
+        if (latestOverview) renderOverview(latestOverview);
+    });
+    sessionFilterInput.addEventListener('input', () => {
+        if (latestOverview) renderSessionsTable(latestOverview.sessions || []);
+    });
+
+    checkSessionAndLoad();
+</script>
+</body>
+</html>
